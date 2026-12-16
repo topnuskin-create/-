@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>달빛 타로 · 오늘의 카드 한 장 | MOONLIGHT TAROT</title>
+<meta name="description" content="78장의 타로 카드로 오늘의 운세, 일·재물운, 연애·인간관계를 읽어 봅니다. 셔플하고 카드를 고르면 카드별 해설과 종합 리딩을 무료로 볼 수 있습니다.">
+<meta name="theme-color" content="#0b1024">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="달빛 타로 · 오늘의 카드 한 장">
+<meta property="og:description" content="78장의 타로 카드로 오늘의 흐름을 읽어 보세요. 무료 타로 리딩.">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1024'/%3E%3Cpath d='M16 6l2.6 7.4L26 16l-7.4 2.6L16 26l-2.6-7.4L6 16l7.4-2.6z' fill='%23d9b866'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- SVG 공용 정의 (그라디언트·필터) -->
+<svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7ecc8"/>
+      <stop offset="45%" stop-color="#dcbb72"/>
+      <stop offset="100%" stop-color="#9a7a2e"/>
+    </linearGradient>
+    <linearGradient id="goldSoft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8d3a0"/>
+      <stop offset="100%" stop-color="#8f7128"/>
+    </linearGradient>
+    <radialGradient id="cardBg" cx="50%" cy="38%" r="78%">
+      <stop offset="0%" stop-color="#1b2450"/>
+      <stop offset="60%" stop-color="#121a3c"/>
+      <stop offset="100%" stop-color="#0a0f26"/>
+    </radialGradient>
+    <radialGradient id="backBg" cx="50%" cy="40%" r="80%">
+      <stop offset="0%" stop-color="#182149"/>
+      <stop offset="70%" stop-color="#0d1330"/>
+      <stop offset="100%" stop-color="#080c1e"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd77a" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#ffd77a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="1.8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<div class="sky" aria-hidden="true"></div>
+
+<header class="site-header">
+  <a class="brand" href="./" aria-label="달빛 타로 홈">
+    <span class="brand-mark" aria-hidden="true">✦</span>
+    <span class="brand-text">
+      <strong>달빛 타로</strong>
+      <small>MOONLIGHT TAROT</small>
+    </span>
+  </a>
+  <button class="ghost-btn" id="guideBtn" type="button">사용 안내</button>
+</header>
+
+<main id="main">
+
+  <!-- ───────────────────────── 1. 주제 선택 ───────────────────────── -->
+  <section class="screen is-active" id="screenIntro" aria-labelledby="introTitle">
+    <p class="eyebrow">78장의 카드가 오늘의 이야기를 기다립니다</p>
+    <h1 id="introTitle">오늘, 카드가<br>건네는 한마디</h1>
+    <p class="lede">
+      마음속 질문을 하나 떠올리고 카드를 골라 보세요.<br>
+      정방향과 역방향, 그리고 카드의 자리가 흐름을 읽어 드립니다.
+    </p>
+
+    <div class="ad-slot" data-slot="intro-top"></div>
+
+    <div class="topic-list" id="topicList"><!-- app.js --></div>
+
+    <form class="custom-form" id="customForm" autocomplete="off">
+      <label for="customQuestion">직접 질문하기 <span>(선택)</span></label>
+      <div class="custom-row">
+        <input id="customQuestion" name="question" type="text" maxlength="80"
+               placeholder="예) 이번 달 이직운이 궁금해요" enterkeyhint="go">
+        <button class="gold-btn" type="submit">3장 뽑기</button>
+      </div>
+      <p class="hint">질문을 적으면 현재 · 조언 · 결과 3장으로 읽어 드립니다.</p>
+    </form>
+
+    <div class="affiliate-slot" data-affiliate></div>
+  </section>
+
+  <!-- ───────────────────────── 2. 카드 뽑기 ───────────────────────── -->
+  <section class="screen" id="screenDraw" aria-labelledby="drawTitle" hidden>
+    <div class="draw-head">
+      <p class="pill" id="drawTopic">오늘의 운세</p>
+      <p class="draw-question" id="drawQuestion" hidden></p>
+      <h2 id="drawTitle">카드를 펼쳤습니다</h2>
+      <p class="draw-guide">숨을 한 번 고르고, 마음이 가는 카드를 <strong id="drawCount">1장</strong> 골라 주세요.</p>
+    </div>
+
+    <div class="fan-wrap">
+      <div class="fan" id="fan" role="group" aria-label="뒤집힌 타로 카드"></div>
+    </div>
+
+    <div class="draw-actions">
+      <button class="ghost-btn" id="reshuffleBtn" type="button">↻ 다시 섞기</button>
+      <button class="gold-btn is-disabled" id="revealBtn" type="button" disabled>
+        <span id="revealLabel">카드를 골라 주세요</span>
+      </button>
+    </div>
+    <p class="pick-status" id="pickStatus" aria-live="polite"></p>
+  </section>
+
+  <!-- ───────────────────────── 3. 리딩 결과 ───────────────────────── -->
+  <section class="screen" id="screenReading" aria-labelledby="readingTitle" hidden>
+    <div class="reading-head">
+      <p class="pill" id="readingTopic">오늘의 운세</p>
+      <h2 id="readingTitle">당신의 카드</h2>
+      <p class="reading-date" id="readingDate"></p>
+      <p class="reading-question" id="readingQuestion" hidden></p>
+    </div>
+
+    <div class="reading-cards" id="readingCards"></div>
+
+    <article class="summary-card">
+      <h3><span aria-hidden="true">✧</span> 종합 리딩</h3>
+      <div id="summaryBody" class="summary-body"></div>
+    </article>
+
+    <div class="ad-slot" data-slot="reading-mid"></div>
+
+    <section class="detail-section" aria-label="카드별 해설">
+      <h3 class="section-title">카드별 해설</h3>
+      <div id="cardDetails"></div>
+    </section>
+
+    <article class="lucky-card" id="luckyCard">
+      <h3><span aria-hidden="true">☾</span> 오늘의 행운 포인트</h3>
+      <ul id="luckyList"></ul>
+    </article>
+
+    <div class="share-box">
+      <button class="gold-btn" id="shareBtn" type="button">결과 공유하기</button>
+      <button class="ghost-btn" id="copyBtn" type="button">요약 복사</button>
+      <button class="ghost-btn" id="restartBtn" type="button">다시 보기</button>
+    </div>
+
+    <div class="ad-slot" data-slot="reading-bottom"></div>
+
+    <div class="affiliate-slot" data-affiliate></div>
+
+    <article class="cta-card" id="ctaCard" hidden>
+      <h3 id="ctaTitle">더 깊은 리딩이 필요하신가요?</h3>
+      <p id="ctaDesc"></p>
+      <button class="gold-btn" id="ctaBtn" type="button">자세히 보기</button>
+    </article>
+
+    <p class="disclaimer">
+      타로 리딩은 자기 성찰과 즐거움을 위한 콘텐츠입니다. 의료·법률·투자 등 중요한 결정의 근거로 삼지 마세요.
+    </p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>© <span id="year">2026</span> 달빛 타로 · 78장 라이더-웨이트 계열 상징 기반</p>
+  <p class="footer-links"><button type="button" id="guideBtn2" class="link-btn">사용 안내 및 개인정보</button></p>
+</footer>
+
+<!-- 셔플 연출 -->
+<div class="ritual" id="ritual" hidden aria-hidden="true">
+  <div class="ritual-stack"><span></span><span></span><span></span></div>
+  <p>카드를 섞는 중…</p>
+</div>
+
+<!-- 모달 -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-panel">
+    <button class="modal-close" id="modalClose" type="button" aria-label="닫기">✕</button>
+    <h2 id="modalTitle"></h2>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<noscript>
+  <p style="padding:24px;text-align:center">이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</p>
+</noscript>
+
+<script src="config.js"></script>
+<script src="cards.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
