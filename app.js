@@ -159,14 +159,17 @@
     var n = fanCount();
     var cardW = Math.round(RCFG.cardCW || 76);
     var W = wrap.clientWidth || 340;
-    var step = (W - cardW) / (n - 1);
-    step = Math.max(14, Math.min(cardW * 1.15, step));
-    var arc = n > 9 ? 42 : 34;
-    var angStep = arc / (n - 1);
     var cardH = Math.round(cardW * 1.67);
 
+    /* 회전 중심을 카드 아래 멀리 두면 부채꼴이 자연스럽게 펼쳐집니다.
+       (translateX 와 회전을 같이 쓰면 간격이 두 배로 벌어져 화면을 넘칩니다) */
+    var thetaMax = n > 11 ? 13 : 15;               // 가장 바깥 카드의 기울기(도)
+    var sinMax = Math.sin(thetaMax * Math.PI / 180);
+    var radius = Math.max(240, (W - cardW) / (2 * sinMax));
+    var dTheta = (2 * thetaMax) / (n - 1);
+
     fan.style.setProperty('--cw', cardW + 'px');
-    fan.style.height = Math.round(cardH + 70) + 'px';
+    fan.style.height = Math.round(cardH + 84) + 'px';
 
     for (var i = 0; i < n; i++) {
       var card = state.deck[i];
@@ -174,12 +177,11 @@
       el.setAttribute('role', 'button');
       el.setAttribute('tabindex', '0');
       el.setAttribute('aria-label', '카드 ' + (i + 1) + '번 뽑기');
-      var dx = (i - (n - 1) / 2) * step;
-      var ang = (i - (n - 1) / 2) * angStep;
-      el.dataset.dx = dx;
-      el.dataset.ang = ang;
+      var ang = (i - (n - 1) / 2) * dTheta;
+      el.dataset.ang = ang.toFixed(2);
+      el.style.transformOrigin = '50% ' + Math.round(cardH / 2 + radius) + 'px';
       el.style.zIndex = String(i + 1);
-      el.style.transform = 'translateX(' + dx.toFixed(1) + 'px) rotate(' + ang.toFixed(2) + 'deg)';
+      el.style.transform = 'rotate(' + ang.toFixed(2) + 'deg)';
       (function (el, card) {
         function pick() { onPick(el, card); }
         el.addEventListener('click', pick);
@@ -198,8 +200,7 @@
     var rev = Math.random() < 0.5;
     el.classList.add('is-picked', 'is-flipped');
     if (rev) el.classList.add('is-reversed');
-    el.style.transform = 'translateX(' + el.dataset.dx + 'px) translateY(-30px) rotate(' +
-                         (parseFloat(el.dataset.ang) * 0.35).toFixed(2) + 'deg)';
+    el.style.transform = 'translateY(-26px) rotate(' + parseFloat(el.dataset.ang) + 'deg)';
     el.style.zIndex = String(100 + state.picks.length);
     el.setAttribute('aria-label', card.name + ' 선택됨');
 
