@@ -24,6 +24,12 @@
   };
   var TOPIC_ORDER = ['daily1', 'daily3', 'work3', 'love3'];
 
+  var ELEMENT_MSG_MUSE = {
+    wands:     '영감의 불이 리딩의 중심을 밝혔습니다. 계산보다 한 번의 도전이, 망설임보다 붓끝의 첫 획이 답을 그립니다.',
+    cups:      '감정의 물이 리딩의 중심을 적셨습니다. 이번 이야기의 열쇠는 사람과 마음입니다. 흐르게 두면 답도 흐릅니다.',
+    swords:    '목소리의 공기가 리딩의 중심을 가로질렀습니다. 생각과 말이 이야기를 바꿉니다. 진실한 한마디가 가장 맑은 힘입니다.',
+    pentacles: '물질의 흙이 리딩의 중심을 받쳐 줍니다. 마음보다 손끝과 숫자가 답을 줍니다. 지금 가진 것을 정확히 세어 보세요.'
+  };
   var ELEMENT_MSG = {
     wands:     '완드(불)가 중심을 잡았습니다. 계산보다 행동이, 망설임보다 한 걸음이 답을 만드는 흐름입니다.',
     cups:      '컵(물)이 중심을 잡았습니다. 이번 리딩의 열쇠는 사람과 마음입니다. 감정을 숨기면 답도 숨습니다.',
@@ -37,7 +43,71 @@
   var HOURS = ['아침 7~9시', '오전 10~12시', '점심 무렵', '오후 2~4시', '해 질 무렵', '밤 9~11시'];
 
   /* ── 상태 ───────────────────────────────────────────────────────────── */
-  var state = { topicId: null, topic: null, question: '', picks: [] };
+  var state = { topicId: null, topic: null, question: '', picks: [], deckId: 'moon' };
+
+  /* ── 덱(🌙 달빛 ↔ ✨ 뮤즈) 상태 ───────────────────────────────────── */
+  var DECK_KEY = 'tarotDeck';
+  var DECK_COPY = {
+    moon: {
+      eyebrow: '78장의 카드가 오늘의 이야기를 기다립니다',
+      title: '오늘, 카드가<br>건네는 한마디',
+      lede: '마음속 질문을 하나 떠올리고 카드를 골라 보세요.<br>정방향과 역방향, 그리고 카드의 자리가 흐름을 읽어 드립니다.',
+      note: '🌙 클래식한 달빛 카드로 담담하게 오늘의 흐름을 읽어 드립니다.',
+      docTitle: '달빛 타로 · 오늘의 카드 한 장 | MOONLIGHT TAROT'
+    },
+    muse: {
+      eyebrow: '뮤즈가 속삭이는 78장의 영감 카드',
+      title: '오늘, 당신의<br>뮤즈가 건네는 말',
+      lede: '마음속 질문을 하나 떠올리고 카드를 골라 보세요.<br>보헤미안 별빛이 깃든 뮤즈 카드가 영감의 언어로 답해 드립니다.',
+      note: '✨ 영감 · 감정 · 목소리 · 물질 — 뮤즈의 시적인 한마디와 함께 읽어 드립니다.',
+      docTitle: '뮤즈 타로 · 오늘의 영감 한 장 | MUSE TAROT'
+    }
+  };
+  function loadDeckPref() {
+    try {
+      var v = window.localStorage ? window.localStorage.getItem(DECK_KEY) : null;
+      return v === 'muse' ? 'muse' : 'moon';
+    } catch (e) { return 'moon'; }
+  }
+  function saveDeckPref(d) {
+    try { if (window.localStorage) window.localStorage.setItem(DECK_KEY, d); } catch (e) {}
+  }
+  function isMuse() {
+    return state.deckId === 'muse' && typeof window.museCardName === 'function';
+  }
+  function vName(card) { return isMuse() ? window.museCardName(card) : card.name; }
+  function vEn(card) { return isMuse() ? window.museCardEn(card) : card.en; }
+  function vSuit(s) {
+    return isMuse() && window.MUSE_SUIT_LABEL ? window.MUSE_SUIT_LABEL[s] : window.SUIT_LABEL[s];
+  }
+  function vLine(card, rev) {
+    return isMuse() && typeof window.museLine === 'function' ? window.museLine(card, rev) : null;
+  }
+  function applyDeck(deck, persist) {
+    state.deckId = (deck === 'muse') ? 'muse' : 'moon';
+    if (typeof window.setCardDeck === 'function') window.setCardDeck(state.deckId);
+    var muse = state.deckId === 'muse';
+    if (document.body) {
+      document.body.classList.toggle('deck-muse', muse);
+      document.body.setAttribute('data-deck', state.deckId);
+    }
+    var sw = $('#deckSwitch');
+    if (sw) {
+      var opts = sw.querySelectorAll('.deck-opt');
+      Array.prototype.forEach.call(opts, function (btn) {
+        var on = btn.getAttribute('data-deck') === state.deckId;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+    var cp = DECK_COPY[state.deckId];
+    var e1 = $('#introEyebrow'); if (e1) e1.textContent = cp.eyebrow;
+    var t1 = $('#introTitle'); if (t1) t1.innerHTML = cp.title;
+    var l1 = $('#introLede'); if (l1) l1.innerHTML = cp.lede;
+    var n1 = $('#deckNote'); if (n1) n1.textContent = cp.note;
+    document.title = cp.docTitle;
+    if (persist) saveDeckPref(state.deckId);
+  }
 
   /* ── 도우미 ─────────────────────────────────────────────────────────── */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -103,7 +173,7 @@
       '<div class="card-inner">' +
         '<div class="face face-back">' + (backImgHTML() || backArt()) + '</div>' +
         '<div class="face face-front">' + (cardImgHTML(card) || cardArt(card)) +
-          '<span class="card-plate" aria-hidden="true">' + esc(card.name) + '</span>' +
+          '<span class="card-plate" aria-hidden="true">' + esc(opts.name || card.name) + '</span>' +
         '</div>' +
       '</div>';
     attachImgFallback(wrap, '.face-back', function () { return backArt(); });
@@ -200,7 +270,7 @@
 
     for (var i = 0; i < n; i++) {
       var card = state.deck[i];
-      var el = cardEl(card, { rev: false });
+      var el = cardEl(card, { rev: false, name: vName(card) });
       el.setAttribute('role', 'button');
       el.setAttribute('tabindex', '0');
       el.setAttribute('aria-label', '카드 ' + (i + 1) + '번 뽑기');
@@ -229,7 +299,7 @@
     if (rev) el.classList.add('is-reversed');
     el.style.transform = 'translateY(-26px) rotate(' + parseFloat(el.dataset.ang) + 'deg)';
     el.style.zIndex = String(100 + state.picks.length);
-    el.setAttribute('aria-label', card.name + ' 선택됨');
+    el.setAttribute('aria-label', vName(card) + ' 선택됨');
 
     state.picks.push({ card: card, rev: rev, el: el });
     updatePickUI();
@@ -268,14 +338,14 @@
     state.picks.forEach(function (p, i) {
       var cell = document.createElement('div');
       cell.className = 'reading-card-cell';
-      var el = cardEl(p.card, { rev: p.rev });
+      var el = cardEl(p.card, { rev: p.rev, name: vName(p.card) });
       el.style.setProperty('--cw', window.innerWidth < 560 ? '104px' : '122px');
       el.style.animationDelay = (i * 0.12) + 's';
       cell.appendChild(el);
 
       var cap = document.createElement('div');
       cap.className = 'cell-name';
-      cap.innerHTML = '<b>' + esc(p.card.name) + '</b><br>' + (p.rev ? '역방향' : '정방향');
+      cap.innerHTML = '<b>' + esc(vName(p.card)) + '</b><br>' + (p.rev ? '역방향' : '정방향');
       cell.appendChild(cap);
 
       var pos = document.createElement('div');
@@ -348,15 +418,23 @@
 
   function detailHTML(p, position, idx) {
     var card = p.card, rev = p.rev;
-    var lead = POS_LEAD[position] || '이 자리에는';
-    var coda = rev ? (POS_CODA_REV[position] || '') : (POS_CODA[position] || '');
-    var body = '<span class="q">' + esc(lead) + '</span> 「' + esc(card.name) + '」 ' +
+    var lead = (isMuse() ? MUSE_POS_LEAD[position] : POS_LEAD[position]) || '이 자리에는';
+    var coda = (isMuse() ? (rev ? MUSE_POS_CODA_R : MUSE_POS_CODA) : (rev ? POS_CODA_REV : POS_CODA))[position] || '';
+    var body = '<span class="q">' + esc(lead) + '</span> 「' + esc(vName(card)) + '」 ' +
                oriWord(rev) + '입니다. ' + esc(topicSentence(card, state.topic.key, rev)) + ' ' + esc(coda);
-    return '<div class="detail">' +
+    var line = vLine(card, rev);
+    var whisper = '';
+    if (line) {
+      whisper = '<div class="muse-whisper">' +
+        '<p class="muse-line"><span aria-hidden="true">✦</span> 뮤즈의 한마디 — “' + esc(line.text) + '”</p>' +
+        '<p class="muse-q">' + esc(line.question) + '</p>' +
+      '</div>';
+    }
+    return '<div class="detail' + (line ? ' is-muse' : '') + '">' +
       '<div class="detail-head">' +
         '<span class="detail-pos">' + esc(position) + '</span>' +
-        '<h4 class="detail-name">' + esc(card.name) +
-          '<small>' + esc(card.en) + '</small></h4>' +
+        '<h4 class="detail-name">' + esc(vName(card)) +
+          '<small>' + esc(vEn(card)) + '</small></h4>' +
         '<span class="ori' + (rev ? ' is-rev' : '') + '">' + oriWord(rev) + '</span>' +
       '</div>' +
       '<div class="chips">' +
@@ -364,9 +442,39 @@
           return '<span class="chip">' + esc(k) + '</span>';
         }).join('') +
       '</div>' +
+      whisper +
       '<p>' + body + '</p>' +
     '</div>';
   }
+
+  /* 뮤즈 덱 전용 도입·마무리 문장 (더 시적이고 영감을 주는 어조) */
+  var MUSE_POS_LEAD = {
+    '오늘의 메시지': '오늘 당신의 뮤즈는',
+    '오전': '오전의 별빛은',
+    '오후': '오후의 바람결은',
+    '저녁': '저녁의 달빛은',
+    '현재': '지금 당신 곁에 머무는 뮤즈는',
+    '조언': '뮤즈가 건네는 조언은',
+    '결과': '앞으로 피어날 이야기는'
+  };
+  var MUSE_POS_CODA = {
+    '오늘의 메시지': '이 한 장의 울림을 오늘 하루의 표지로 삼아 보세요.',
+    '오전': '오전의 이 결을 의식하면 하루의 색이 한결 부드러워집니다.',
+    '오후': '오후에는 이 울림을 한 번쯤 떠올려 보세요.',
+    '저녁': '저녁 무렵, 이 카드가 하루의 마지막 문장이 되어 줍니다.',
+    '현재': '지금의 자리를 알아차리는 것만으로도 절반은 시작된 셈입니다.',
+    '조언': '이 조언을 오늘 딱 한 가지 행동으로 옮겨 보세요.',
+    '결과': '결과는 정해진 것이 아니라 지금의 선택으로 그려집니다.'
+  };
+  var MUSE_POS_CODA_R = {
+    '오늘의 메시지': '다만 역방향이니, 이 울림이 마음 안쪽으로 향하고 있음을 기억하세요.',
+    '오전': '역방향이라 오전에는 서두르지 말고 호흡을 고르며 시작하세요.',
+    '오후': '역방향이니 오후에는 한 번 더 마음을 들여다본 뒤 움직이세요.',
+    '저녁': '역방향이므로 저녁에는 스스로를 몰아세우지 마세요.',
+    '현재': '역방향이라 지금은 흐름이 안쪽으로 접혀 있습니다. 조용히 점검하는 시간이 먼저입니다.',
+    '조언': '역방향이므로 이 조언은 바깥이 아니라 당신 자신에게 향합니다.',
+    '결과': '역방향이니 결과를 재촉하지 말고 한 번 더 매만지세요.'
+  };
 
   function summaryHTML() {
     var picks = state.picks;
@@ -387,49 +495,71 @@
       '<span class="stat-chip">정방향 <b>' + (len - revCount) + '</b></span>' +
       '<span class="stat-chip">역방향 <b>' + revCount + '</b></span>' +
       '<span class="stat-chip">메이저 <b>' + majorCount + '</b></span>' +
-      (dominant ? '<span class="stat-chip">' + window.SUIT_LABEL[dominant] + ' <b>' + best + '</b></span>' : '') +
+      (dominant ? '<span class="stat-chip">' + vSuit(dominant) + ' <b>' + best + '</b></span>' : '') +
     '</div>';
 
     /* 1) 구조 진단 */
     var p1 = '';
+    var ML = isMuse();
     if (majorCount >= Math.ceil(len / 2)) {
-      p1 += '이번 리딩에는 큰 흐름을 상징하는 메이저 카드가 ' + majorCount + '장 나왔습니다. ' +
-            '내 힘으로 조종하기보다 이미 시작된 흐름을 어떻게 받아들이느냐가 관건입니다. ';
+      p1 += ML
+        ? '이번 리딩에는 큰 이야기의 문을 여는 메이저 카드가 ' + majorCount + '장 나왔습니다. ' +
+          '당신이 밀고 나가기보다, 이미 시작된 계절의 흐름에 몸을 맡길 때 이야기가 깊어집니다. '
+        : '이번 리딩에는 큰 흐름을 상징하는 메이저 카드가 ' + majorCount + '장 나왔습니다. ' +
+          '내 힘으로 조종하기보다 이미 시작된 흐름을 어떻게 받아들이느냐가 관건입니다. ';
     } else if (dominant) {
-      p1 += ELEMENT_MSG[dominant];
+      p1 += (ML ? ELEMENT_MSG_MUSE : ELEMENT_MSG)[dominant];
     } else if (len >= 3) {
-      p1 += '세 장이 서로 다른 원소로 흩어져 있습니다. 한쪽으로 치우치지 않고 상황을 나누어 보는 것이 이번 리딩의 핵심입니다.';
+      p1 += ML
+        ? '세 장이 서로 다른 결로 흩어져 있습니다. 한 가지 색으로 묶지 말고, 저마다 다른 목소리를 그대로 들어 주세요.'
+        : '세 장이 서로 다른 원소로 흩어져 있습니다. 한쪽으로 치우치지 않고 상황을 나누어 보는 것이 이번 리딩의 핵심입니다.';
     }
     if (len === 1) {
-      p1 += ' 한 장 리딩은 오늘 하루의 결을 알려 줍니다. 이 카드의 키워드(' +
-            kwText(picks[0].card, picks[0].rev, 3) + ')를 하루의 표지로 삼아 보세요.';
+      p1 += ML
+        ? ' 한 장 리딩은 오늘 하루의 색을 알려 줍니다. 이 카드의 키워드(' + kwText(picks[0].card, picks[0].rev, 3) +
+          ')를 하루의 작은 표지로 삼아 보세요.'
+        : ' 한 장 리딩은 오늘 하루의 결을 알려 줍니다. 이 카드의 키워드(' +
+          kwText(picks[0].card, picks[0].rev, 3) + ')를 하루의 표지로 삼아 보세요.';
     }
     html += '<p>' + esc(p1) + '</p>';
 
     /* 2) 정/역 비율 */
     var p2;
     if (revCount === 0) {
-      p2 = '카드가 모두 정방향으로 놓였습니다. 흐름이 바깥으로 열려 있으니, 생각만 하던 일을 실제로 꺼내 놓기 좋은 때입니다. ' +
-           '미루던 연락, 결정하지 못한 일 하나를 오늘 처리해 보세요.';
+      p2 = ML
+        ? '카드가 모두 정방향으로 놓였습니다. 영감의 문이 활짝 열려 있으니, 마음속에만 두었던 이야기를 오늘 한 줄이라도 꺼내 적어 보세요. ' +
+          '작은 시작 하나가 계절을 바꿉니다.'
+        : '카드가 모두 정방향으로 놓였습니다. 흐름이 바깥으로 열려 있으니, 생각만 하던 일을 실제로 꺼내 놓기 좋은 때입니다. ' +
+          '미루던 연락, 결정하지 못한 일 하나를 오늘 처리해 보세요.';
     } else if (revCount === len) {
-      p2 = '카드가 모두 역방향으로 놓였습니다. 겉으로 드러난 상황보다 안쪽에서 정리되지 않은 무언가가 흐름을 붙잡고 있습니다. ' +
-           '오늘은 새로 시작하기보다 지난 일을 매듭짓는 날로 쓰는 편이 좋습니다.';
+      p2 = ML
+        ? '카드가 모두 역방향으로 놓였습니다. 겉으로 드러난 빛보다 안쪽에서 아직 정리되지 않은 마음이 이야기를 붙잡고 있습니다. ' +
+          '오늘은 새로 그리기보다 이미 그린 것을 천천히 매만지는 날로 써 보세요.'
+        : '카드가 모두 역방향으로 놓였습니다. 겉으로 드러난 상황보다 안쪽에서 정리되지 않은 무언가가 흐름을 붙잡고 있습니다. ' +
+          '오늘은 새로 시작하기보다 지난 일을 매듭짓는 날로 쓰는 편이 좋습니다.';
     } else {
-      p2 = '정방향 ' + (len - revCount) + '장, 역방향 ' + revCount + '장이 섞였습니다. ' +
-           '기회와 점검이 함께 있는 상태입니다. 나아가야 할 곳(' +
-           (picks.filter(function (p) { return !p.rev; }).map(function (p) { return p.card.name; }).join(', ')) +
-           ')은 밀고, 다시 봐야 할 곳(' +
-           (picks.filter(function (p) { return p.rev; }).map(function (p) { return p.card.name; }).join(', ')) +
-           ')은 속도를 늦추세요.';
+      p2 = ML
+        ? '정방향 ' + (len - revCount) + '장, 역방향 ' + revCount + '장이 함께 놓였습니다. 열린 문과 닫힌 창이 같이 있는 셈입니다. ' +
+          '빛나는 쪽(' +
+          picks.filter(function (p) { return !p.rev; }).map(function (p) { return vName(p.card); }).join(', ') +
+          ')은 한 걸음 더 나아가고, 안쪽을 들여다볼 곳(' +
+          picks.filter(function (p) { return p.rev; }).map(function (p) { return vName(p.card); }).join(', ') +
+          ')은 조용히 숨을 고르세요.'
+        : '정방향 ' + (len - revCount) + '장, 역방향 ' + revCount + '장이 섞였습니다. ' +
+          '기회와 점검이 함께 있는 상태입니다. 나아가야 할 곳(' +
+          (picks.filter(function (p) { return !p.rev; }).map(function (p) { return p.card.name; }).join(', ')) +
+          ')은 밀고, 다시 봐야 할 곳(' +
+          (picks.filter(function (p) { return p.rev; }).map(function (p) { return p.card.name; }).join(', ')) +
+          ')은 속도를 늦추세요.';
     }
     html += '<p>' + esc(p2) + '</p>';
 
     /* 3) 3장일 때 연결 서사 */
     if (len >= 3) {
       var a = picks[0], b = picks[1], c = picks[2];
-      var p3 = '지금은 「' + a.card.name + '」(' + kwText(a.card, a.rev) + ')의 자리이고, ' +
-               '그 위에 「' + b.card.name + '」(' + kwText(b.card, b.rev) + ')가 조언으로 놓였습니다. ' +
-               '결과 자리에는 「' + c.card.name + '」(' + kwText(c.card, c.rev) + ')가 기다리고 있습니다. ' +
+      var p3 = '지금은 「' + vName(a.card) + '」(' + kwText(a.card, a.rev) + ')의 자리이고, ' +
+               '그 위에 「' + vName(b.card) + '」(' + kwText(b.card, b.rev) + ')가 조언으로 놓였습니다. ' +
+               '결과 자리에는 「' + vName(c.card) + '」(' + kwText(c.card, c.rev) + ')가 기다리고 있습니다. ' +
                (c.rev
                  ? '결과 카드가 역방향이므로, 지금의 방식을 그대로 밀기보다 조언 카드의 방향으로 한 번 틀어 보는 것이 좋습니다.'
                  : '결과 카드가 정방향이므로, 조언 카드가 말하는 방식을 실제로 옮기면 흐름이 열립니다.');
@@ -443,7 +573,16 @@
       html += '<p>' + esc('질문 「' + state.question + '」에 대한 카드의 답: ' + ans) + '</p>';
     }
 
-    /* 5) 한 줄 정리 */
+    /* 5) 뮤즈 덱: 카드별 한마디 모아 보기 */
+    if (ML) {
+      var wh = picks.map(function (p) {
+        var ln = vLine(p.card, p.rev);
+        return ln ? '<li>「' + esc(vName(p.card)) + '」 <span>' + esc(ln.text) + '</span></li>' : '';
+      }).join('');
+      if (wh) html += '<div class="muse-whisper is-summary"><b>✦ 뮤즈의 한마디</b><ul>' + wh + '</ul></div>';
+    }
+
+    /* 6) 한 줄 정리 */
     var line = keyline(picks, revCount, dominant);
     html += '<span class="keyline">' + esc(line) + '</span>';
 
@@ -455,13 +594,32 @@
     var tone = rev
       ? '아직 때가 아닙니다. 지금은 답을 서두르기보다 조건을 정리할 시기입니다.'
       : '지금 움직이면 답이 따라옵니다.';
-    return '「' + card.name + '」 — ' + topicSentence(card, key, rev) + ' ' + tone;
+    return '「' + vName(card) + '」 — ' + topicSentence(card, key, rev) + ' ' + tone;
   }
 
+  var MUSE_KEYLINE = {
+    one_up: '오늘은 마음의 목소리를 그대로 따라가 보세요. 첫 획이 이미 별을 부릅니다.',
+    one_rev: '오늘은 조금 느리게, 안쪽의 달빛을 먼저 들여다보는 편이 좋습니다.',
+    work_all_up: '지금 잡은 영감은 미루지 마세요. 오늘 첫 연락과 첫 계획을 적어 두면 이야기가 시작됩니다.',
+    work_all_rev: '새 계약과 새 지출은 잠시 쉬어요. 정리하는 손길이 지금의 그릇을 지켜 줍니다.',
+    love_all_up: '마음을 아끼지 마세요. 오늘 먼저 건넨 한마디가 두 사람의 별자리를 바꿉니다.',
+    love_all_rev: '오늘은 결론을 내리지 마세요. 확인되지 않은 마음 위에 그린 미래는 오래가지 않습니다.',
+    daily_all_up: '오늘은 마음먹은 대로 그려 보세요. 망설이는 시간만큼 붓이 마릅니다.',
+    daily_all_rev: '오늘은 새로 칠하기보다 이미 그린 것을 매만지세요. 비워진 자리에 다음 빛이 들어옵니다.',
+    last_rev: '방향은 맞습니다. 다만 결과를 재촉하지 말고 마지막 한 붓을 남겨 두세요.',
+    last_up: '지금의 선택은 이미 별의 문장에 들어 있습니다. 조언을 오늘 한 번 실천해 보세요.'
+  };
   function keyline(picks, revCount, dominant) {
     var len = picks.length;
     var topic = state.topic.key;
     var lastRev = picks[len - 1].rev;
+    if (isMuse()) {
+      var K = MUSE_KEYLINE;
+      if (len === 1) return picks[0].rev ? K.one_rev : K.one_up;
+      if (revCount === 0) return K[topic === 'w' ? 'work_all_up' : topic === 'l' ? 'love_all_up' : 'daily_all_up'];
+      if (revCount === len) return K[topic === 'w' ? 'work_all_rev' : topic === 'l' ? 'love_all_rev' : 'daily_all_rev'];
+      return lastRev ? K.last_rev : K.last_up;
+    }
 
     if (len === 1) {
       return picks[0].rev
@@ -509,11 +667,15 @@
   }
   function shareText() {
     var t = state.topic, lines = [];
-    lines.push('🔮 달빛 타로 · ' + t.title);
+    lines.push((isMuse() ? '✨ 뮤즈 타로 · ' : '🔮 달빛 타로 · ') + t.title);
     if (state.question) lines.push('Q. ' + state.question);
     state.picks.forEach(function (p, i) {
-      lines.push('· ' + t.positions[i] + ': ' + p.card.name + ' (' + oriWord(p.rev) + ')');
+      lines.push('· ' + t.positions[i] + ': ' + vName(p.card) + ' (' + oriWord(p.rev) + ')');
     });
+    if (isMuse() && state.picks.length) {
+      var ln = vLine(state.picks[0].card, state.picks[0].rev);
+      if (ln) lines.push('✦ 뮤즈의 한마디: ' + ln.text);
+    }
     if (state.keyline) lines.push('한 줄: ' + state.keyline);
     lines.push(shareUrl());
     return lines.join('\n');
@@ -750,13 +912,29 @@
     if (y) y.textContent = String(new Date().getFullYear());
   }
 
+  function bindDeckSwitch() {
+    var sw = $('#deckSwitch');
+    if (!sw) return;
+    sw.addEventListener('click', function (e) {
+      var btn = e.target.closest('.deck-opt');
+      if (!btn) return;
+      var d = btn.getAttribute('data-deck');
+      if (d === state.deckId) return;
+      applyDeck(d, true);
+      toast(d === 'muse' ? '✨ 뮤즈 덱으로 바꿨습니다. 별빛이 깃든 카드를 골라 보세요.'
+                          : '🌙 달빛 덱으로 바꿨습니다.');
+    });
+  }
+
   function init() {
     if (!window.DECK) { console.error('cards.js 를 불러오지 못했습니다.'); return; }
+    applyDeck(loadDeckPref(), false);
+    bindDeckSwitch();
     buildTopics();
     bind();
     mountAds();
     mountAffiliate();
-    if (CFG.site && CFG.site.name) document.title = CFG.site.name + ' · 오늘의 카드 한 장 | MOONLIGHT TAROT';
+    document.title = DECK_COPY[state.deckId].docTitle;
   }
 
   if (document.readyState === 'loading') {

@@ -226,6 +226,8 @@ h1{
 .face-front{transform:rotateY(180deg)}
 /* 역방향으로 뽑힌 카드는 그림을 180도 돌려 보여 줍니다 */
 .card.is-reversed .face-front{transform:rotateY(180deg) rotate(180deg)}
+/* 역방향일 때 HTML 이름표는 뒤집혀 보이므로 숨기고, 아래 캡션(카드명)으로만 보여 줍니다 */
+.card.is-reversed .card-plate{visibility:hidden}
 .card-svg{display:block;width:100%;height:100%}
 .card-svg text{font-family:var(--serif)}
 /* AI 일러스트 이미지 카드 */
@@ -486,6 +488,115 @@ h1{
   opacity:0;pointer-events:none;transition:opacity .25s ease, transform .25s ease;
 }
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+/* 덱 전환 스위치 (🌙 달빛 ↔ ✨ 뮤즈) -------------------------------------- */
+.deck-switch-wrap{margin:0 0 22px}
+.deck-switch{
+  display:flex;gap:4px;padding:4px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(9,13,30,.72);
+  box-shadow:0 8px 22px -16px #000 inset;
+}
+.deck-opt{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 8px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  font-family:var(--sans);font-size:13px;letter-spacing:.02em;
+  color:var(--muted);background:none;border:1px solid transparent;
+  transition:color .2s, background .25s, border-color .25s, box-shadow .25s;
+}
+.deck-opt:hover{color:var(--gold-soft)}
+.deck-opt.is-active{
+  color:#221a05;font-weight:600;
+  background:linear-gradient(150deg,#f4e3b6,var(--gold) 55%,#b89240);
+  border-color:rgba(255,255,255,.35);
+  box-shadow:0 8px 18px -12px rgba(220,187,114,.9);
+}
+.deck-opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.deck-note{margin:8px 2px 0;font-size:11.5px;line-height:1.6;color:var(--muted-dim)}
+
+/* ✨ 뮤즈 덱 테마 — 보헤미안 골드 · 라벤더 · 테라코타 포인트 ------------------ */
+body.deck-muse{
+  --line:rgba(226,186,120,.30);
+  --line-soft:rgba(196,164,232,.20);
+  --gold:#e3b877;
+  --gold-soft:#f0d6a8;
+  --gold-deep:#a8783c;
+  --ivory:#f6eee4;
+  --muted:#b9aecb;
+  --muted-dim:#8d84a4;
+  background:
+    radial-gradient(120% 70% at 50% -10%, #33224a 0%, transparent 58%),
+    radial-gradient(80% 50% at 100% 8%, rgba(214,124,90,.14) 0%, transparent 62%),
+    radial-gradient(70% 45% at 0% 40%, rgba(140,108,200,.16) 0%, transparent 60%),
+    linear-gradient(180deg, #241a3a 0%, #171029 55%, #0d0a18 100%);
+}
+body.deck-muse .brand-mark{border-color:rgba(226,186,120,.5);box-shadow:0 0 20px -6px rgba(227,184,119,.8) inset}
+body.deck-muse h1{color:#fdf0de;text-shadow:0 0 34px rgba(227,184,119,.35), 0 0 60px rgba(160,120,210,.25)}
+body.deck-muse .eyebrow{color:#e8b98a}
+body.deck-muse .topic{
+  background:linear-gradient(160deg, rgba(54,38,78,.94), rgba(22,16,36,.94));
+  border-color:rgba(196,164,232,.22);
+}
+body.deck-muse .topic:hover,body.deck-muse .topic:focus-visible{border-color:rgba(227,184,119,.6)}
+body.deck-muse .topic::after{background:radial-gradient(120% 90% at 0% 0%, rgba(214,124,90,.16), transparent 58%)}
+body.deck-muse .topic-icon{color:#f0c793;background:rgba(227,184,119,.09);border-color:rgba(196,164,232,.26)}
+body.deck-muse .topic-title{color:#fdf1e2}
+body.deck-muse .topic-count{color:#ecc397;border-color:rgba(227,184,119,.36)}
+body.deck-muse .gold-btn{background:linear-gradient(150deg,#f7e2bd,#e3b877 55%,#b9834a);color:#2b1a08}
+body.deck-muse .ghost-btn{color:#f0d6a8;background:rgba(227,184,119,.05);border-color:rgba(196,164,232,.24)}
+body.deck-muse .custom-form{background:rgba(24,16,38,.6);border-color:rgba(196,164,232,.22)}
+body.deck-muse .custom-row input{background:rgba(14,10,26,.9);border-color:rgba(196,164,232,.18)}
+body.deck-muse .summary-card{
+  border-color:rgba(196,164,232,.24);
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(214,124,90,.14), transparent 55%),
+    radial-gradient(100% 80% at 100% 100%, rgba(150,116,210,.18), transparent 60%),
+    linear-gradient(170deg, rgba(48,34,70,.95), rgba(18,12,30,.95));
+}
+body.deck-muse .summary-body .keyline{
+  border-left-color:#e3b877;background:rgba(214,124,90,.12);color:#fbeed9;
+}
+body.deck-muse .detail{
+  border-color:rgba(196,164,232,.18);
+  background:linear-gradient(170deg, rgba(44,30,64,.72), rgba(18,12,30,.72));
+}
+body.deck-muse .detail::before{background:linear-gradient(180deg,#e3b877,#c0725a 60%,transparent)}
+body.deck-muse .detail-pos{background:linear-gradient(150deg,#f7e2bd,#e3b877);color:#2b1a08}
+body.deck-muse .chip{background:rgba(196,164,232,.12);border-color:rgba(196,164,232,.22);color:#f2ddc0}
+body.deck-muse .lucky-card{background:rgba(22,15,36,.72);border-color:rgba(196,164,232,.18)}
+body.deck-muse .cta-card{
+  border-color:rgba(227,184,119,.45);
+  background:
+    radial-gradient(100% 120% at 50% 0%, rgba(214,124,90,.2), transparent 62%),
+    linear-gradient(180deg, rgba(52,36,76,.95), rgba(18,12,30,.95));
+}
+body.deck-muse .card-plate{
+  color:#fdf0dd;border-color:rgba(227,184,119,.6);
+  background:linear-gradient(180deg, rgba(30,18,44,.18), rgba(30,18,44,.72) 52%, rgba(24,14,36,.9));
+}
+body.deck-muse .sky::before,body.deck-muse .sky::after{opacity:.6}
+body.deck-muse .ritual-stack span{background:linear-gradient(160deg,#3a2a56,#171029)}
+body.deck-muse .pill{color:#eec49a;border-color:rgba(227,184,119,.4);background:rgba(214,124,90,.1)}
+
+/* 뮤즈의 한마디(아포리즘 · 질문 프롬프트) ----------------------------------- */
+.muse-whisper{
+  position:relative;margin:0 0 12px;padding:12px 14px;border-radius:12px;
+  border:1px dashed rgba(227,184,119,.45);
+  background:linear-gradient(160deg, rgba(214,124,90,.10), rgba(150,116,210,.10));
+}
+.muse-whisper .muse-line{
+  margin:0;font-family:var(--serif);font-size:14px;line-height:1.7;color:#fbeed9;
+}
+.muse-whisper .muse-line span{color:#e3b877;margin-right:4px}
+.muse-whisper .muse-q{
+  margin:6px 0 0;font-size:12.5px;line-height:1.65;color:#cbbfdd;font-style:italic;
+}
+.muse-whisper.is-summary b{
+  display:block;font-family:var(--serif);font-weight:400;font-size:13px;letter-spacing:.08em;
+  color:#eec49a;margin:0 0 8px;
+}
+.muse-whisper.is-summary ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.muse-whisper.is-summary li{font-size:12.5px;line-height:1.65;color:#e6d9c6}
+.muse-whisper.is-summary li>span{color:#f4d7ae}
 
 /* 접근성 / 반응형 ---------------------------------------------------------- */
 @media (prefers-reduced-motion:reduce){

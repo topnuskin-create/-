@@ -66,12 +66,21 @@
 
   <!-- ───────────────────────── 1. 주제 선택 ───────────────────────── -->
   <section class="screen is-active" id="screenIntro" aria-labelledby="introTitle">
-    <p class="eyebrow">78장의 카드가 오늘의 이야기를 기다립니다</p>
+    <p class="eyebrow" id="introEyebrow">78장의 카드가 오늘의 이야기를 기다립니다</p>
     <h1 id="introTitle">오늘, 카드가<br>건네는 한마디</h1>
-    <p class="lede">
+    <p class="lede" id="introLede">
       마음속 질문을 하나 떠올리고 카드를 골라 보세요.<br>
       정방향과 역방향, 그리고 카드의 자리가 흐름을 읽어 드립니다.
     </p>
+
+    <!-- 덱 전환 스위치: 🌙 달빛 덱 ↔ ✨ 뮤즈 덱 -->
+    <div class="deck-switch-wrap">
+      <div class="deck-switch" id="deckSwitch" role="tablist" aria-label="카드 덱 선택">
+        <button class="deck-opt is-active" type="button" role="tab" data-deck="moon" aria-selected="true">🌙 달빛 덱</button>
+        <button class="deck-opt" type="button" role="tab" data-deck="muse" aria-selected="false">✨ 뮤즈 덱</button>
+      </div>
+      <p class="deck-note" id="deckNote">🌙 클래식한 달빛 카드로 담담하게 오늘의 흐름을 읽어 드립니다.</p>
+    </div>
 
     <div class="ad-slot" data-slot="intro-top"></div>
 
