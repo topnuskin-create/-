@@ -728,6 +728,13 @@ var PENTACLES_CARDS = [
    ========================================================================== */
 var DECK = MAJOR_CARDS.concat(WANDS_CARDS, CUPS_CARDS, SWORDS_CARDS, PENTACLES_CARDS);
 
+/* 짧은 키(a/s/n)를 읽기 쉬운 이름(arcana/suit/num)으로도 쓸 수 있게 맞춰 둡니다. */
+DECK.forEach(function (c) {
+  c.arcana = c.a;
+  c.suit = c.s || null;
+  c.num = c.n;
+});
+
 var SUIT_LABEL = { wands:'완드', cups:'컵', swords:'소드', pentacles:'펜타클' };
 var SUIT_ELEMENT = { wands:'불', cups:'물', swords:'공기', pentacles:'흙' };
 
@@ -735,8 +742,11 @@ var SUIT_ELEMENT = { wands:'불', cups:'물', swords:'공기', pentacles:'흙' }
    SVG 아트 — 외부 이미지 없이 카드 앞면/뒷면을 모두 그립니다.
    viewBox 120 x 200 (카드 비율 1 : 1.667)
    ========================================================================== */
-var GS  = 'stroke="url(#gold)" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"';
-var GSt = 'stroke="url(#gold)" fill="none" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"';
+var GOLD_LINE = '#d8b873';
+var GS  = 'stroke="' + GOLD_LINE + '" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"';
+var GSt = 'stroke="' + GOLD_LINE + '" fill="none" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"';
+var GSbold = 'stroke="' + GOLD_LINE + '" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+var GStFaint = 'stroke="' + GOLD_LINE + '" fill="none" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"';
 var GF  = 'fill="url(#gold)" stroke="none"';
 
 function f(n){ return Math.round(n*100)/100; }
@@ -776,28 +786,29 @@ function figure(cx,cy,s){
 var SUIT_ART = {
   wands:
     '<g '+GS+'>' +
-      '<path d="M0 -12 L0 12"/>' +
-      '<path d="M-5 -5 L0 -11 L5 -5"/>' +
-      '<path d="M-6 4 L0 9 L6 4" opacity="0.75"/>' +
-      '<path d="M0 12 l4 3" opacity="0.6"/>' +
+      '<path d="M0 -12 C1.8 -4 -1.8 5 0 12.5" stroke-width="2.2"/>' +
+      '<path d="M1 -3 C5.5 -6 7.2 -2.2 3 0.5 Z" fill="url(#gold)" stroke="none" opacity="0.9"/>' +
+      '<path d="M-1 3 C-5.5 0 -7.2 3.8 -3 6.5 Z" fill="url(#gold)" stroke="none" opacity="0.9"/>' +
+      '<path d="M0 -12 C-2.6 -13.5 -3.2 -16.5 -1.2 -18 C1 -17 1.6 -14 0 -12 Z" fill="url(#gold)" stroke="none" opacity="0.85"/>' +
     '</g>',
   cups:
     '<g '+GS+'>' +
-      '<path d="M-7.5 -7 h15 a7.5 8.5 0 0 1 -7.5 9.5 a7.5 8.5 0 0 1 -7.5 -9.5 Z"/>' +
-      '<path d="M0 2.5 v6.5"/>' +
-      '<path d="M-5.5 9 h11"/>' +
-      '<path d="M-5 -3.5 h10" opacity="0.55"/>' +
+      '<path d="M-7.5 -7 h15 a7.5 8.8 0 0 1 -7.5 9.8 a7.5 8.8 0 0 1 -7.5 -9.8 Z" fill="rgba(220,187,114,0.12)" stroke="none"/>' +
+      '<path d="M-7.5 -7 h15 a7.5 8.8 0 0 1 -7.5 9.8 a7.5 8.8 0 0 1 -7.5 -9.8 Z"/>' +
+      '<path d="M0 2.8 v6.4" stroke-width="1.7"/>' +
+      '<path d="M-5.5 9.2 h11" stroke-width="1.7"/>' +
+      '<path d="M-5 -3.6 h10" opacity="0.5"/>' +
     '</g>',
   swords:
     '<g '+GS+'>' +
-      '<path d="M0 -13 L0 7"/>' +
-      '<path d="M-4.5 -8 L0 -13 L4.5 -8"/>' +
-      '<path d="M-6 7 h12"/>' +
-      '<path d="M0 7 v7"/>' +
-      '<path d="M-2.5 12 h5" opacity="0.7"/>' +
+      '<path d="M0 -14.5 L2.4 -7 L2.4 5.4 L-2.4 5.4 L-2.4 -7 Z" fill="url(#gold)" stroke="none"/>' +
+      '<path d="M-6.6 5.4 h13.2" stroke-width="1.6"/>' +
+      '<path d="M0 5.4 v7.6" stroke-width="1.9"/>' +
+      '<circle cx="0" cy="13.6" r="1.5" fill="url(#gold)" stroke="none"/>' +
     '</g>',
   pentacles:
     '<g '+GS+'>' +
+      '<circle cx="0" cy="0" r="9.5" fill="rgba(220,187,114,0.10)" stroke="none"/>' +
       '<circle cx="0" cy="0" r="9.5"/>' +
       '<circle cx="0" cy="0" r="7.4" opacity="0.55" stroke-width="0.7"/>' +
       '<path d="M0 -6.2 L-3.6 5 L5.9 -1.9 L-5.9 -1.9 L3.6 5 Z" stroke-width="1.1"/>' +
@@ -819,7 +830,7 @@ function frameSVG(){
 }
 
 function bottomLabel(card){
-  return '<path d="M34 156 h20 M66 156 h20" stroke="url(#gold)" stroke-width="0.6" opacity="0.55"/>' +
+  return '<path d="M34 156 h20 M66 156 h20" stroke="' + GOLD_LINE + '" stroke-width="0.6" opacity="0.55"/>' +
     '<path d="M60 153.4 l2.6 2.6 -2.6 2.6 -2.6 -2.6 Z" fill="url(#gold)" opacity="0.8"/>' +
     '<text x="60" y="172" text-anchor="middle" font-size="8.4" fill="#f2e3ba" letter-spacing="0.3">'+card.name+'</text>' +
     '<text x="60" y="181.5" text-anchor="middle" font-size="4.4" fill="#98a1be" letter-spacing="1.1">'+card.en.toUpperCase()+'</text>';
@@ -941,11 +952,11 @@ var MAJOR_ART = {
       '<path d="M60 96 L44 112 M60 96 L76 112" '+GS+'/>' +
       '<path d="M60 80 L46 92 M60 80 L74 92" '+GS+'/>' +
       '<path d="M60 124 l16 26 h-32 Z" '+GSt+'/>',
-  13: '<path d="M28 128 a32 32 0 0 1 64 0" '+GSt+'/>' + rays(60,128,34,40,9) +
-      '<path d="M22 128 h76" '+GSt+'/>' +
+  13: '<path d="M28 120 a32 32 0 0 1 64 0" '+GSt+'/>' +
+      '<path d="M22 120 h76" '+GSt+'/>' +
       '<path d="M38 132 L78 50" '+GS+'/>' +
       '<path d="M78 50 C92 54 98 68 90 80 C88 68 84 58 74 54 Z" '+GF+'/>' +
-      '<circle cx="60" cy="128" r="2.5" '+GSt+'/>',
+      '<circle cx="60" cy="132" r="2.5" '+GSt+'/>',
   14: '<path d="M60 34 l14 24 h-28 Z" '+GSt+'/>' +
       '<path d="M34 62 h18 a9 9 0 0 1 -18 0 Z" '+GS+'/><path d="M43 71 v8 M37 79 h12" '+GSt+'/>' +
       '<path d="M68 96 h18 a9 9 0 0 1 -18 0 Z" '+GS+'/><path d="M77 105 v8 M71 113 h12" '+GSt+'/>' +
@@ -959,7 +970,7 @@ var MAJOR_ART = {
   16: '<rect x="48" y="72" width="24" height="62" rx="2" '+GS+'/>' +
       '<path d="M44 72 h32 M52 62 h16 M57 52 h6" '+GS+'/>' +
       '<circle cx="60" cy="90" r="3" '+GSt+'/><circle cx="60" cy="106" r="3" '+GSt+'/>' +
-      '<path d="M88 28 L74 56 L82 58 L66 86" '+GS+' stroke-width="1.7"/>' +
+      '<path d="M88 28 L74 56 L82 58 L66 86" '+GSbold+'/>' +
       '<path d="M38 136 q4 -8 8 0 q4 -8 8 0 q4 -8 8 0" '+GSt+'/>' +
       '<path d="M76 136 q4 -8 8 0 q4 -8 8 0" '+GSt+'/>' +
       '<path d="M34 62 l-8 -6" '+GSt+'/>',
@@ -967,7 +978,7 @@ var MAJOR_ART = {
       '<g transform="rotate(45 60 80)"><path d="M60 60 l4 14 14 6 -14 6 -4 14 -4 -14 -14 -6 14 -6 Z" '+GSt+'/></g>' +
       star8(34,44,4,0.34) + star8(90,58,3.2,0.34) + star8(86,118,2.6,0.34) +
       '<path d="M22 148 q8 -5 16 0 t16 0 t16 0 t16 0" '+GSt+'/>' +
-      '<path d="M30 140 q8 -5 16 0 t16 0 t16 0" '+GSt+' opacity="0.5"/>',
+      '<path d="M30 140 q8 -5 16 0 t16 0 t16 0" '+GStFaint+'/>',
   18: '<path d="M56 40 a24 24 0 1 0 15 38 a19 19 0 1 1 -15 -38 Z" '+GF+'/>' +
       '<path d="M30 126 v-30 h12 v30 Z" '+GSt+'/><path d="M78 126 v-30 h12 v30 Z" '+GSt+'/>' +
       '<path d="M32 96 h8 M80 96 h8" '+GSt+'/>' +
@@ -1018,9 +1029,9 @@ function minorArt(card){
 
   /* 에이스: 크게 하나 */
   if(card.n === 1){
-    return rays(60,92,26,36,12) +
-      '<circle cx="60" cy="92" r="24" fill="url(#halo)"/>' +
-      '<g transform="translate(60 92) scale(3.1)" filter="url(#softGlow)">'+suit+'</g>';
+    return rays(60,92,30,40,12) +
+      '<circle cx="60" cy="92" r="27" fill="url(#halo)"/>' +
+      '<g transform="translate(60 92) scale(2.7)">'+suit+'</g>';
   }
 
   /* 코트 카드 */
@@ -1032,10 +1043,10 @@ function minorArt(card){
       14:'<path d="M48 62 l4 -11 4 7 4 -12 4 12 4 -7 4 11 Z" '+GS+'/><path d="M50 52 a11 9 0 0 1 20 0" '+GSt+'/>'
     }[card.n];
     return crown +
-      '<circle cx="60" cy="78" r="7" '+GS+'/>' +
-      '<path d="M46 140 C46 110 52 92 60 92 C68 92 74 110 74 140 Z" '+GS+'/>' +
-      '<path d="M60 100 L46 116 M60 100 L74 116" '+GSt+'/>' +
-      '<g transform="translate(60 124) scale(0.85)">'+suit+'</g>' +
+      '<circle cx="60" cy="77" r="7" '+GS+'/>' +
+      '<path d="M46 140 C46 106 52 86 60 86 C68 86 74 106 74 140 Z" '+GS+'/>' +
+      '<path d="M60 98 L47 114 M60 98 L73 114" '+GSt+'/>' +
+      '<g transform="translate(60 124) scale(0.8)">'+suit+'</g>' +
       '<path d="M34 146 h52" '+GSt+'/>';
   }
 
@@ -1066,12 +1077,12 @@ function cardBackSVG(){
     '<rect x="6" y="6" width="108" height="188" rx="6" fill="none" stroke="url(#gold)" stroke-width="0.5" opacity="0.55"/>' +
     '<rect x="10" y="10" width="100" height="180" rx="4" fill="none" stroke="url(#gold)" stroke-width="0.3" opacity="0.3"/>' +
     '<circle cx="60" cy="100" r="34" '+GSt+'/>' +
-    '<circle cx="60" cy="100" r="27" '+GSt+' opacity="0.5"/>' +
-    rays(60,100,27,33,16,'stroke="url(#gold)" fill="none" stroke-width="0.4" opacity="0.45"') +
+    '<circle cx="60" cy="100" r="27" '+GStFaint+'/>' +
+    rays(60,100,27,33,16,'stroke="' + GOLD_LINE + '" fill="none" stroke-width="0.4" opacity="0.45"') +
     '<path d="M60 68 L68 92 L92 100 L68 108 L60 132 L52 108 L28 100 L52 92 Z" '+GSt+'/>' +
     '<circle cx="60" cy="100" r="8" '+GSt+'/>' +
     star8(60,100,5.4,0.4) +
     dots +
-    '<path d="M40 40 l6 0 0 6 M80 40 l-6 0 0 6 M40 160 l6 0 0 -6 M80 160 l-6 0 0 -6" stroke="url(#gold)" stroke-width="0.5" fill="none" opacity="0.6"/>' +
+    '<path d="M40 40 l6 0 0 6 M80 40 l-6 0 0 6 M40 160 l6 0 0 -6 M80 160 l-6 0 0 -6" stroke="' + GOLD_LINE + '" stroke-width="0.5" fill="none" opacity="0.6"/>' +
     '</svg>';
 }
