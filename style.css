@@ -271,8 +271,13 @@ h1::after{
 }
 .gold-btn:hover{filter:brightness(1.07)}
 .gold-btn:active{transform:translateY(1px) scale(.995)}
+/* 비활성 버튼 — 금박 대신 놋쇠 테두리의 빈 명판으로(탁한 올리브색 방지) */
 .gold-btn.is-disabled,.gold-btn:disabled{
-  opacity:.42;cursor:not-allowed;filter:grayscale(.35);box-shadow:none;
+  cursor:not-allowed;
+  color:var(--muted-dim);
+  background:linear-gradient(160deg, rgba(212,175,99,.09), rgba(212,175,99,.03));
+  border:1px dashed rgba(212,175,99,.30);
+  box-shadow:none;filter:none;opacity:1;
 }
 .ghost-btn{
   padding:11px 16px;border-radius:11px;cursor:pointer;white-space:nowrap;
@@ -295,6 +300,7 @@ h1::after{
 .section-title{
   font-family:var(--serif);font-size:15px;font-weight:400;letter-spacing:.12em;
   color:var(--gold-soft);margin:28px 0 12px;
+  text-shadow:0 0 18px rgba(255,196,120,.28);
   display:flex;align-items:center;gap:10px;
 }
 .section-title::before{
@@ -333,6 +339,20 @@ h1::after{
     0 0 0 1px rgba(212,175,99,.22),
     0 0 20px -10px rgba(255,196,120,.35);
   background:var(--emerald-900);
+}
+/* 카드 뒷면(네이비 일러스트)을 살롱 조명에 물들여 배경과 이어지게 하는 얇은 베일 */
+.face-back::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(255,196,120,.12), transparent 62%),
+    linear-gradient(165deg, rgba(16,40,32,.24), rgba(42,16,23,.26));
+  box-shadow:inset 0 0 0 1px rgba(212,175,99,.35), inset 0 0 24px -10px rgba(0,0,0,.75);
+}
+body.deck-muse .face-back::after{
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(255,184,148,.12), transparent 62%),
+    linear-gradient(165deg, rgba(61,20,32,.26), rgba(16,40,32,.20));
+  box-shadow:inset 0 0 0 1px rgba(224,179,148,.38), inset 0 0 24px -10px rgba(0,0,0,.75);
 }
 .face-front{transform:rotateY(180deg)}
 /* 역방향으로 뽑힌 카드는 그림을 180도 돌려 보여 줍니다 */
@@ -726,7 +746,7 @@ body.deck-muse .ghost-btn:hover{background:linear-gradient(160deg, rgba(81,28,42
 body.deck-muse .summary-card{
   background:
     radial-gradient(120% 80% at 0% 0%, rgba(224,179,148,.12), transparent 55%),
-    radial-gradient(90% 70% at 100% 100%, rgba(31,74,57,.45), transparent 62%),
+    radial-gradient(90% 70% at 100% 100%, rgba(31,74,57,.30), transparent 62%),
     var(--panel) padding-box,
     var(--frame) border-box;
 }
@@ -768,7 +788,7 @@ body.deck-muse .affiliate{background:linear-gradient(150deg, rgba(58,22,31,.8), 
 .muse-whisper{
   position:relative;margin:0 0 12px;padding:13px 15px;border-radius:12px;
   border:1px dashed rgba(224,179,148,.45);
-  background:linear-gradient(160deg, rgba(88,32,46,.30), rgba(31,74,57,.22));
+  background:linear-gradient(160deg, rgba(104,40,55,.42), rgba(31,74,57,.20));
   box-shadow:inset 0 0 24px -14px #000;
 }
 .muse-whisper::before{
