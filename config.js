@@ -16,7 +16,7 @@ const SITE_CONFIG = {
   site: {
     name: '달빛 타로',
     // 공유하기 버튼을 눌렀을 때 붙는 주소. 비워 두면 현재 접속 주소가 쓰입니다.
-    shareUrl: 'https://topnuskin-create.github.io/tarot-web/',
+    shareUrl: 'https://topnuskin-create.github.io/-/',
   },
 
 
@@ -72,7 +72,7 @@ const SITE_CONFIG = {
     badgeText: '함께 보기',                       // 카드 위 작은 라벨
     title: '달빛 타로 사용 안내',
     description: '이 서비스의 광고·상담 링크를 바꾸는 방법은 README에 정리해 두었습니다.',
-    url: 'https://github.com/topnuskin-create/tarot-web#readme',
+    url: 'https://github.com/topnuskin-create/-#readme',
     buttonText: '바로가기',
     emoji: '✧'                                    // 썸네일 대신 쓰는 글자(이모지 가능)
   },

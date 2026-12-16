@@ -3,8 +3,8 @@
 78장 타로 카드로 오늘의 운세·일·재물운·연애운을 읽어 주는 정적 웹 서비스입니다.
 빌드 도구 없이 HTML/CSS/JS만으로 동작하므로 **GitHub Pages에 그대로 올리면 바로 서비스**됩니다.
 
-- 🌐 **라이브 주소**: https://topnuskin-create.github.io/tarot-web/
-- 📦 **저장소**: https://github.com/topnuskin-create/tarot-web
+- 🌐 **라이브 주소**: https://topnuskin-create.github.io/-/
+- 📦 **저장소**: https://github.com/topnuskin-create/-
 
 ---
 
@@ -141,7 +141,7 @@ git add -A
 git commit -m "문구 수정"
 git push
 ```
-푸시하면 1~2분 안에 https://topnuskin-create.github.io/tarot-web/ 에 반영됩니다.
+푸시하면 1~2분 안에 https://topnuskin-create.github.io/-/ 에 반영됩니다.
 
 로컬에서 미리 보기:
 ```bash
