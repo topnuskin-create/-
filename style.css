@@ -558,8 +558,8 @@ body.deck-muse .face-back::after{
   background:rgba(212,175,99,.02);
   color:#8a7a63;
 }
-.ad-slot .ad-label{font-size:9.5px;letter-spacing:.26em;color:#8a7a63}
-.ad-slot .ad-note{font-size:11px;color:#75664f}
+.ad-slot .ad-label{font-size:9.5px;letter-spacing:.26em;color:#9c8a70}
+.ad-slot .ad-note{font-size:11px;color:#8a7860}
 .ad-slot ins{display:block;width:100%}
 
 .affiliate-slot{margin:22px 0}
@@ -780,6 +780,12 @@ body.deck-muse .cta-card{
 }
 body.deck-muse .cta-card h3{color:#fbeade}
 body.deck-muse .card-plate{color:#fbeade;border-color:rgba(224,179,148,.55);background:linear-gradient(180deg, rgba(26,10,16,.20), rgba(26,10,16,.82) 52%, rgba(18,7,11,.94))}
+body.deck-muse .deck-switch{
+  background:
+    linear-gradient(180deg, rgba(42,16,23,.94), rgba(22,9,14,.96)) padding-box,
+    var(--frame) border-box;
+}
+body.deck-muse .deck-opt:hover{color:#f2d5bd}
 body.deck-muse .topic::before{border-color:rgba(224,179,148,.12)}
 body.deck-muse .cta-card::before{border-color:rgba(224,179,148,.16)}
 body.deck-muse .summary-card::before{border-color:rgba(224,179,148,.12)}
