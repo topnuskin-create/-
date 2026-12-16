@@ -71,6 +71,29 @@
   function cardArt(card) { return window.cardFaceSVG(card); }
   function backArt() { return window.cardBackSVG(); }
 
+  /* 카드 그림: 일러스트 이미지(assets/cards/*.webp)를 쓰고, 로드 실패 시 SVG로 폴백 */
+  function cardImgHTML(card) {
+    if (typeof window.cardImageSrc !== 'function') return '';
+    return '<img class="card-img" src="' + esc(window.cardImageSrc(card)) + '" alt="' + esc(card.name) +
+           '" loading="lazy" decoding="async" draggable="false">';
+  }
+  function backImgHTML() {
+    if (typeof window.cardBackImageSrc !== 'function') return '';
+    return '<img class="card-img" src="' + esc(window.cardBackImageSrc()) +
+           '" alt="타로 카드 뒷면" decoding="async" draggable="false">';
+  }
+  function attachImgFallback(root, faceSel, makeFallback) {
+    var face = root.querySelector(faceSel);
+    if (!face) return;
+    var img = face.querySelector('img.card-img');
+    if (!img) return;
+    img.addEventListener('error', function () {
+      img.outerHTML = makeFallback();
+      var plate = face.querySelector('.card-plate');
+      if (plate) plate.hidden = true; /* SVG에는 이름이 이미 그려져 있음 */
+    });
+  }
+
   function cardEl(card, opts) {
     opts = opts || {};
     var rev = !!opts.rev;
@@ -78,9 +101,13 @@
     wrap.className = 'card' + (rev ? ' is-reversed' : '');
     wrap.innerHTML =
       '<div class="card-inner">' +
-        '<div class="face face-back">' + backArt() + '</div>' +
-        '<div class="face face-front">' + cardArt(card) + '</div>' +
+        '<div class="face face-back">' + (backImgHTML() || backArt()) + '</div>' +
+        '<div class="face face-front">' + (cardImgHTML(card) || cardArt(card)) +
+          '<span class="card-plate" aria-hidden="true">' + esc(card.name) + '</span>' +
+        '</div>' +
       '</div>';
+    attachImgFallback(wrap, '.face-back', function () { return backArt(); });
+    attachImgFallback(wrap, '.face-front', function () { return cardArt(card); });
     return wrap;
   }
 

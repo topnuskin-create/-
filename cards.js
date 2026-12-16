@@ -739,6 +739,14 @@ var SUIT_LABEL = { wands:'완드', cups:'컵', swords:'소드', pentacles:'펜�
 var SUIT_ELEMENT = { wands:'불', cups:'물', swords:'공기', pentacles:'흙' };
 
 /* ==========================================================================
+   카드 일러스트 이미지 — assets/cards/{id}.webp (78장) + back.webp
+   이미지를 못 불러오면 app.js 가 아래 SVG(cardFaceSVG/cardBackSVG)로 폴백합니다.
+   ========================================================================== */
+var CARD_IMG_BASE = 'assets/cards/';
+function cardImageSrc(card){ return CARD_IMG_BASE + card.id + '.webp'; }
+function cardBackImageSrc(){ return CARD_IMG_BASE + 'back.webp'; }
+
+/* ==========================================================================
    SVG 아트 — 외부 이미지 없이 카드 앞면/뒷면을 모두 그립니다.
    viewBox 120 x 200 (카드 비율 1 : 1.667)
    ========================================================================== */
