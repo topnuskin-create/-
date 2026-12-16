@@ -190,7 +190,7 @@ h1::after{
 .lede{color:var(--muted);font-size:13.5px;margin:0 0 26px}
 
 /* ── 히어로 쇼케이스 — 살롱 배너 + 대표 카드 3장 ─────────────────────────── */
-.hero{position:relative;margin:10px 0 64px;isolation:isolate}
+.hero{position:relative;margin:10px 0 76px;isolation:isolate}
 .hero-frame{
   position:relative;overflow:hidden;border-radius:22px;
   min-height:330px;padding:22px 18px 92px;
@@ -940,7 +940,7 @@ body.deck-muse .affiliate{background:linear-gradient(150deg, rgba(58,22,31,.8), 
 }
 /* 히어로 — 작은 폰에서도 배너·카드가 서로를 가리지 않게 */
 @media (max-width:480px){
-  .hero{margin:6px 0 56px}
+  .hero{margin:6px 0 66px}
   .hero-frame{min-height:314px;padding:18px 14px 86px;border-radius:20px}
   .hero-inner .eyebrow{font-size:10px;letter-spacing:.18em}
   .hero-inner .lede{font-size:12.5px;line-height:1.75}

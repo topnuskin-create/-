@@ -129,8 +129,12 @@
       if (!card) return;
       var nm = vName(card);
       names.push(nm);
-      html += '<span class="hero-card">' +
-        (cardImgHTML(card) || cardArt(card)) +
+      /* 첫 화면에 바로 보이는 카드라 지연 로딩 대신 즉시 로딩 */
+      var art = (typeof window.cardImageSrc === 'function')
+        ? '<img class="card-img" src="' + esc(window.cardImageSrc(card)) +
+          '" alt="" loading="eager" decoding="async" draggable="false">'
+        : cardArt(card);
+      html += '<span class="hero-card">' + art +
         '<span class="card-plate" aria-hidden="true">' + esc(nm) + '</span>' +
       '</span>';
     });
