@@ -352,6 +352,8 @@
     Object.keys(suitCount).forEach(function (s) {
       if (suitCount[s] > best) { best = suitCount[s]; dominant = s; }
     });
+    /* 3장 리딩에서는 같은 원소가 2장 이상일 때만 '중심'으로 봅니다. */
+    if (best < (len >= 3 ? 2 : 1)) dominant = null;
 
     var html = '';
     html += '<div class="stat-row">' +
@@ -368,6 +370,8 @@
             '내 힘으로 조종하기보다 이미 시작된 흐름을 어떻게 받아들이느냐가 관건입니다. ';
     } else if (dominant) {
       p1 += ELEMENT_MSG[dominant];
+    } else if (len >= 3) {
+      p1 += '세 장이 서로 다른 원소로 흩어져 있습니다. 한쪽으로 치우치지 않고 상황을 나누어 보는 것이 이번 리딩의 핵심입니다.';
     }
     if (len === 1) {
       p1 += ' 한 장 리딩은 오늘 하루의 결을 알려 줍니다. 이 카드의 키워드(' +
