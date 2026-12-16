@@ -789,6 +789,7 @@
 
   function mountMonetization() {
     mountAds();
+    mountCoupang();
     mountAffiliate();
     mountCTA();
   }
@@ -858,11 +859,70 @@
     });
   }
 
+  /* ── 쿠팡 파트너스 다이나믹 배너 ─────────────────────────────────────── */
+  function mountCoupang() {
+    var C = CFG.coupangPartners || {};
+    if (!C.enabled || !C.id || !C.trackingCode) return;
+
+    var names = Array.isArray(C.slots) ? C.slots : (C.slots ? [C.slots] : []);
+    var slots = [];
+    names.forEach(function (name) {
+      var slot = document.querySelector('.ad-slot[data-slot="' + name + '"]');
+      if (slot && slots.indexOf(slot) < 0) slots.push(slot);
+    });
+    if (!slots.length) return;
+
+    function mount() {
+      if (!window.PartnersCoupang || !window.PartnersCoupang.G) return;
+      slots.forEach(function (slot) {
+        if (slot.dataset.coupangMounted === '1') return;
+        slot.dataset.coupangMounted = '1';
+
+        slot.innerHTML = '';
+        slot.hidden = false;
+        slot.classList.add('is-coupang');
+
+        var frame = document.createElement('div');
+        frame.className = 'cp-banner';
+        slot.appendChild(frame);
+
+        if (C.disclosure) {
+          var note = document.createElement('p');
+          note.className = 'cp-disclosure';
+          note.textContent = C.disclosure;
+          slot.appendChild(note);
+        }
+
+        try {
+          new window.PartnersCoupang.G({
+            id: C.id,
+            template: C.template || 'carousel',
+            trackingCode: C.trackingCode,
+            width: String(C.width || '680'),
+            height: String(C.height || '140'),
+            tsource: C.tsource || '',
+            container: frame
+          });
+        } catch (e) {
+          slot.hidden = true;
+          slot.classList.remove('is-coupang');
+          slot.innerHTML = '';
+          delete slot.dataset.coupangMounted;
+          if (window.console && console.warn) console.warn('쿠팡 파트너스 배너를 표시하지 못했습니다.', e);
+        }
+      });
+    }
+
+    if (window.PartnersCoupang && window.PartnersCoupang.G) { mount(); return; }
+    loadScriptOnce('coupang', C.scriptUrl || 'https://ads-partners.coupang.com/g.js', mount);
+  }
+
   function mountAffiliate() {
     var F = CFG.affiliate || {};
     var slots = document.querySelectorAll('[data-affiliate]');
     Array.prototype.forEach.call(slots, function (slot) {
-      if (!F.enabled || !F.url || !F.title) { slot.innerHTML = ''; return; }
+      if (!F.enabled || !F.url || !F.title) { slot.innerHTML = ''; slot.hidden = true; return; }
+      slot.hidden = false;
       slot.innerHTML =
         '<a class="affiliate" href="' + esc(F.url) + '" target="_blank" rel="noopener nofollow sponsored">' +
           '<span class="affiliate-thumb" aria-hidden="true">' + esc(F.emoji || '✧') + '</span>' +
@@ -981,6 +1041,7 @@
     buildTopics();
     bind();
     mountAds();
+    mountCoupang();
     mountAffiliate();
     document.title = DECK_COPY[state.deckId].docTitle;
   }

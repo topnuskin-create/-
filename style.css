@@ -667,6 +667,32 @@ body.deck-muse .face-back::after{
 .ad-slot .ad-note{font-size:11px;color:#8a7860}
 .ad-slot ins{display:block;width:100%}
 
+/* 쿠팡 파트너스 다이나믹 배너 — 살롱 금테 프레임 안에 --------------------------------- */
+.ad-slot.is-coupang{
+  margin:22px 0;padding:10px;border-radius:16px;
+  max-width:100%;overflow:hidden;
+  border:1px solid var(--line-soft);
+  background:linear-gradient(160deg, rgba(23,54,41,.82), rgba(9,26,20,.92));
+  box-shadow:inset 0 0 30px -18px #000;
+}
+.ad-slot.is-coupang .cp-banner{
+  display:flex;justify-content:center;
+  width:100%;max-width:100%;overflow:hidden;
+  border-radius:10px;background:rgba(4,10,8,.35);
+}
+.ad-slot.is-coupang .cp-banner ins{display:block;max-width:100%;overflow:hidden}
+.ad-slot.is-coupang .cp-banner iframe{
+  display:block;max-width:100% !important;border:0;
+}
+.ad-slot.is-coupang .cp-disclosure{
+  margin:9px 2px 1px;font-size:11px;line-height:1.55;letter-spacing:-.01em;
+  color:var(--muted);text-align:center;word-break:keep-all;
+}
+body.deck-muse .ad-slot.is-coupang{
+  border-color:rgba(224,179,148,.22);
+  background:linear-gradient(160deg, rgba(58,22,31,.72), rgba(22,9,14,.86));
+}
+
 .affiliate-slot{margin:22px 0}
 .affiliate{
   display:flex;gap:14px;align-items:center;padding:16px;border-radius:var(--radius);
@@ -947,6 +973,8 @@ body.deck-muse .affiliate{background:linear-gradient(150deg, rgba(58,22,31,.8), 
   .hero-fan{bottom:-44px}
   .hero-fan .hero-card{--hcw:62px}
   .hero-fan .hero-card + .hero-card{margin-left:-17px}
+  .ad-slot.is-coupang{padding:8px;border-radius:14px}
+  .ad-slot.is-coupang .cp-disclosure{font-size:10.5px;line-height:1.5}
 }
 @media (min-width:560px){
   .reading-cards .card{--cw:118px}

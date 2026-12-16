@@ -93,7 +93,25 @@ ads: {
 ```
 애드핏 스크립트는 자동으로 불러옵니다. (매체 등록 후 단위 ID 발급)
 
-### 2-3. 제휴 · 추천 배너
+### 2-3. 쿠팡 파트너스 다이나믹 배너
+
+```js
+coupangPartners: {
+  enabled: true,
+  id: 1067864,                 // 쿠팡 파트너스 발급 배너 ID
+  template: 'carousel',
+  trackingCode: 'AF6895163',
+  width: '680', height: '140', tsource: '',
+  slots: ['intro-top'],        // 배너를 넣을 자리 (data-slot 이름)
+  disclosure: '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.'
+}
+```
+- 쿠팡 파트너스에서 받은 다이나믹 배너 값은 `id · template · trackingCode · width · height · tsource`에 그대로 옮겨 적으면 됩니다.
+- `slots`에는 배너를 넣을 자리 이름을 넣습니다: `intro-top`(메인 화면) · `reading-mid`(종합 리딩 아래) · `reading-bottom`(결과 맨 아래). 여러 곳은 `['intro-top', 'reading-bottom']`처럼 적습니다.
+- `disclosure` 문구는 배너 바로 아래에 작은 글씨로 표시됩니다. 표시 의무가 있으므로 지우지 마세요.
+- `enabled: false` 로 두면 배너와 고지 문구가 모두 사라집니다.
+
+### 2-4. 제휴 · 추천 배너
 
 ```js
 affiliate: {
@@ -109,7 +127,7 @@ affiliate: {
 - 쿠팡 파트너스처럼 **대가성 문구 표시가 의무**인 경우 `badgeText`에 `제휴 활동` 등을 넣으세요.
 - `enabled: false` 로 두면 배너가 사라집니다.
 
-### 2-4. 심층 리딩 / 1:1 상담 (유료)
+### 2-5. 심층 리딩 / 1:1 상담 (유료)
 
 ```js
 deepReading: {
@@ -126,9 +144,10 @@ deepReading: {
 ```
 `links`에 넣은 만큼 버튼이 생깁니다. 비어 있으면 "준비 중" 안내가 표시됩니다.
 
-### 2-5. 광고를 모두 끄고 싶을 때
+### 2-6. 광고를 모두 끄고 싶을 때
 ```js
 ads: { provider: 'none', showPlaceholders: false }
+coupangPartners: { enabled: false }
 affiliate: { enabled: false }
 deepReading: { enabled: false }
 ```
