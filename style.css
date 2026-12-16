@@ -184,10 +184,115 @@ h1{
     0 0 84px rgba(212,175,99,.20);
 }
 h1::after{
-  content:"";display:block;width:116px;height:1px;margin:20px 0 0;
-  background:linear-gradient(90deg,var(--gold),rgba(212,175,99,.10));
+  content:"";display:block;width:116px;height:1px;margin:20px auto 0;
+  background:linear-gradient(90deg,rgba(212,175,99,.10),var(--gold),rgba(212,175,99,.10));
 }
 .lede{color:var(--muted);font-size:13.5px;margin:0 0 26px}
+
+/* ── 히어로 쇼케이스 — 살롱 배너 + 대표 카드 3장 ─────────────────────────── */
+.hero{position:relative;margin:10px 0 64px;isolation:isolate}
+.hero-frame{
+  position:relative;overflow:hidden;border-radius:22px;
+  min-height:330px;padding:22px 18px 92px;
+  border:1px solid transparent;
+  background:linear-gradient(160deg, rgba(16,40,31,.96), rgba(7,20,15,.98)) padding-box, var(--frame) border-box;
+  box-shadow:
+    0 28px 58px -28px rgba(0,0,0,.96),
+    0 0 0 1px rgba(212,175,99,.06),
+    inset 0 0 0 1px rgba(212,175,99,.06);
+}
+/* 배너 일러스트 2장을 겹쳐 두고 현재 덱 것만 보이게 (덱 전환 시 크로스페이드) */
+.hero-art{
+  position:absolute;inset:0;z-index:0;display:block;
+  width:100%;height:100%;object-fit:cover;object-position:50% 44%;
+  transition:opacity .6s ease;
+}
+.hero-art-muse{opacity:0}
+body.deck-muse .hero-art-moon{opacity:0}
+body.deck-muse .hero-art-muse{opacity:1}
+/* 벨벳 그라데이션 오버레이 — 글자 대비 확보 */
+.hero-veil,.hero-glow{position:absolute;inset:0;z-index:1;pointer-events:none}
+.hero-veil{
+  background:linear-gradient(180deg,
+    rgba(4,12,9,.74) 0%, rgba(4,12,9,.42) 26%, rgba(4,11,8,.30) 48%,
+    rgba(3,10,7,.62) 74%, rgba(2,7,5,.94) 100%);
+}
+.hero-glow{
+  background:radial-gradient(70% 62% at 50% 42%,
+    rgba(3,9,7,.60) 0%, rgba(3,9,7,.34) 52%, rgba(3,9,7,.06) 74%, transparent 86%);
+}
+/* 앤티크 금박 내부 프레임 */
+.hero-frame::after{
+  content:"";position:absolute;inset:7px;z-index:2;pointer-events:none;
+  border-radius:16px;border:1px solid rgba(212,175,99,.22);
+  box-shadow:inset 0 0 40px -18px #000;
+}
+.hero-inner{position:relative;z-index:3;max-width:460px;margin:0 auto;text-align:center}
+.hero-inner .salon-crest{margin:0;justify-content:center}
+.hero-inner .salon-crest .crest-line{display:none}
+.hero-inner .crest-glyph{
+  filter:drop-shadow(0 0 10px rgba(255,196,120,.9)) drop-shadow(0 0 26px rgba(255,170,90,.5));
+}
+.hero-inner .eyebrow{margin:14px 0 10px}
+.hero-inner h1{margin:0 0 12px}
+.hero-inner h1::after{width:92px;margin:16px auto 0}
+.hero-inner .lede{margin:0;font-size:13px;line-height:1.8;color:#e6dac4}
+.hero-inner .eyebrow,.hero-inner .lede{
+  text-shadow:0 1px 8px rgba(0,0,0,.95), 0 0 20px rgba(0,0,0,.8);
+}
+.hero-inner h1{
+  text-shadow:
+    0 2px 12px rgba(0,0,0,.85),
+    0 0 34px rgba(255,196,120,.34),
+    0 0 90px rgba(212,175,99,.22);
+}
+/* 대표 카드 3장 — 배너 아래 가장자리에 살짝 겹쳐 부채꼴로 */
+.hero-fan{
+  position:absolute;left:50%;bottom:-52px;z-index:4;
+  display:flex;align-items:flex-end;justify-content:center;
+  transform:translateX(-50%);pointer-events:none;
+}
+.hero-fan .hero-card{
+  position:relative;display:block;flex:0 0 auto;
+  --cw:var(--hcw,72px);--hcw:72px;
+  width:var(--hcw);aspect-ratio:100 / 167;border-radius:9px;overflow:hidden;
+  background:var(--emerald-900);
+  box-shadow:
+    0 18px 32px -14px rgba(0,0,0,.96),
+    0 0 0 1px rgba(212,175,99,.42),
+    0 0 26px -12px rgba(255,196,120,.6);
+  transform-origin:50% 132%;
+  transition:transform .3s ease;
+}
+.hero-fan .hero-card + .hero-card{margin-left:-20px}
+.hero-fan .hero-card:nth-child(1){transform:rotate(-13deg) translateY(5px);z-index:1}
+.hero-fan .hero-card:nth-child(2){transform:translateY(-7px);z-index:3}
+.hero-fan .hero-card:nth-child(3){transform:rotate(13deg) translateY(5px);z-index:2}
+.hero-fan .hero-card img{display:block;width:100%;height:100%;object-fit:cover}
+.hero-fan .hero-card .card-plate{
+  left:7%;right:7%;bottom:4%;font-size:calc(var(--hcw,72px) * .105);
+}
+/* 뮤즈 덱 — 버건디 벨벳 오버레이 */
+body.deck-muse .hero-frame{
+  background:linear-gradient(160deg, rgba(58,22,31,.96), rgba(22,9,14,.98)) padding-box, var(--frame) border-box;
+}
+body.deck-muse .hero-veil{
+  background:linear-gradient(180deg,
+    rgba(22,7,11,.74) 0%, rgba(22,7,11,.42) 26%, rgba(26,9,14,.30) 48%,
+    rgba(28,10,15,.62) 74%, rgba(12,5,8,.94) 100%);
+}
+body.deck-muse .hero-glow{
+  background:radial-gradient(70% 62% at 50% 42%,
+    rgba(18,6,10,.60) 0%, rgba(18,6,10,.34) 52%, rgba(18,6,10,.06) 74%, transparent 86%);
+}
+body.deck-muse .hero-frame::after{border-color:rgba(224,179,148,.24)}
+body.deck-muse .hero-inner .lede{color:#efe2d6}
+body.deck-muse .hero-fan .hero-card{
+  box-shadow:
+    0 18px 32px -14px rgba(0,0,0,.96),
+    0 0 0 1px rgba(224,179,148,.46),
+    0 0 26px -12px rgba(255,184,148,.6);
+}
 
 /* 주제 카드 — 벨벳 패널 + 앤티크 골드 이중 테두리 --------------------------- */
 .topic-list{display:grid;gap:12px;margin-bottom:22px}
@@ -833,13 +938,31 @@ body.deck-muse .affiliate{background:linear-gradient(150deg, rgba(58,22,31,.8), 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
 }
+/* 히어로 — 작은 폰에서도 배너·카드가 서로를 가리지 않게 */
+@media (max-width:480px){
+  .hero{margin:6px 0 56px}
+  .hero-frame{min-height:314px;padding:18px 14px 86px;border-radius:20px}
+  .hero-inner .eyebrow{font-size:10px;letter-spacing:.18em}
+  .hero-inner .lede{font-size:12.5px;line-height:1.75}
+  .hero-fan{bottom:-44px}
+  .hero-fan .hero-card{--hcw:62px}
+  .hero-fan .hero-card + .hero-card{margin-left:-17px}
+}
 @media (min-width:560px){
   .reading-cards .card{--cw:118px}
   .topic{padding:18px}
   .site-header{padding-top:22px}
+  .hero-frame{min-height:366px;padding:30px 26px 102px}
+  .hero-inner{max-width:500px}
+  .hero-inner .lede{font-size:13.5px}
+  .hero-fan{bottom:-60px}
+  .hero-fan .hero-card{--hcw:86px}
+  .hero-fan .hero-card + .hero-card{margin-left:-24px}
 }
 @media (min-width:760px){
   .reading-cards .card{--cw:132px}
   main{padding-inline:28px}
   .candle-glow{height:82vh}
+  .hero-frame{min-height:392px;padding:34px 30px 108px}
+  .hero-fan .hero-card{--hcw:92px}
 }

@@ -70,13 +70,29 @@
 
   <!-- ───────────────────────── 1. 주제 선택 ───────────────────────── -->
   <section class="screen is-active" id="screenIntro" aria-labelledby="introTitle">
-    <div class="salon-crest" aria-hidden="true"><span class="crest-glyph">🕯️</span><span class="crest-line"></span></div>
-    <p class="eyebrow" id="introEyebrow">78장의 카드가 오늘의 이야기를 기다립니다</p>
-    <h1 id="introTitle">오늘, 카드가<br>건네는 한마디</h1>
-    <p class="lede" id="introLede">
-      마음속 질문을 하나 떠올리고 카드를 골라 보세요.<br>
-      정방향과 역방향, 그리고 카드의 자리가 흐름을 읽어 드립니다.
-    </p>
+
+    <!-- 히어로 쇼케이스: 현재 덱의 살롱 배너 + 대표 카드 3장 -->
+    <div class="hero" id="heroShowcase">
+      <div class="hero-frame">
+        <img class="hero-art hero-art-moon" src="assets/hero-moon.webp" alt="" aria-hidden="true"
+             decoding="async" fetchpriority="high" draggable="false">
+        <img class="hero-art hero-art-muse" src="assets/hero-muse.webp" alt="" aria-hidden="true"
+             decoding="async" draggable="false">
+        <span class="hero-veil" aria-hidden="true"></span>
+        <span class="hero-glow" aria-hidden="true"></span>
+        <div class="hero-inner">
+          <div class="salon-crest" aria-hidden="true"><span class="crest-glyph">🕯️</span><span class="crest-line"></span></div>
+          <p class="eyebrow" id="introEyebrow">78장의 카드가 오늘의 이야기를 기다립니다</p>
+          <h1 id="introTitle">오늘, 카드가<br>건네는 한마디</h1>
+          <p class="lede" id="introLede">
+            마음속 질문을 하나 떠올리고 카드를 골라 보세요.<br>
+            정방향과 역방향, 그리고 카드의 자리가 흐름을 읽어 드립니다.
+          </p>
+        </div>
+      </div>
+      <!-- 현재 덱의 대표 카드 3장 (app.js 가 채웁니다) -->
+      <div class="hero-fan" id="heroFan" role="img" aria-label="달빛 덱 대표 카드 3장"></div>
+    </div>
 
     <!-- 덱 전환 스위치: 🌙 달빛 덱 ↔ ✨ 뮤즈 덱 -->
     <div class="deck-switch-wrap">

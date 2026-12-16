@@ -105,8 +105,52 @@
     var t1 = $('#introTitle'); if (t1) t1.innerHTML = cp.title;
     var l1 = $('#introLede'); if (l1) l1.innerHTML = cp.lede;
     var n1 = $('#deckNote'); if (n1) n1.textContent = cp.note;
+    renderHeroFan();
     document.title = cp.docTitle;
     if (persist) saveDeckPref(state.deckId);
+  }
+
+  /* ── 히어로 쇼케이스: 현재 덱의 대표 카드 3장 ──────────────────────── */
+  var HERO_PICKS = { moon: ['m02', 'm17', 'm21'], muse: ['m00', 'm17', 'm19'] };
+  var HERO_DECK_LABEL = { moon: '달빛 덱', muse: '뮤즈 덱' };
+  function cardById(id) {
+    var d = window.DECK || [];
+    for (var i = 0; i < d.length; i++) { if (d[i].id === id) return d[i]; }
+    return null;
+  }
+  function renderHeroFan() {
+    var fan = $('#heroFan');
+    if (!fan || !window.DECK) return;
+    var ids = HERO_PICKS[state.deckId] || HERO_PICKS.moon;
+    var names = [];
+    var html = '';
+    ids.forEach(function (id) {
+      var card = cardById(id);
+      if (!card) return;
+      var nm = vName(card);
+      names.push(nm);
+      html += '<span class="hero-card">' +
+        (cardImgHTML(card) || cardArt(card)) +
+        '<span class="card-plate" aria-hidden="true">' + esc(nm) + '</span>' +
+      '</span>';
+    });
+    fan.innerHTML = html;
+    fan.setAttribute('aria-label',
+      HERO_DECK_LABEL[state.deckId] + ' 대표 카드 ' + names.length + '장 — ' + names.join(' · '));
+
+    /* 배너 카드 이미지를 못 불러오면 SVG 카드로 대체 */
+    var cards = fan.querySelectorAll('.hero-card');
+    Array.prototype.forEach.call(cards, function (el, i) {
+      var card = cardById(ids[i]);
+      if (!card) return;
+      var img = el.querySelector('img.card-img');
+      if (!img) return;
+      img.addEventListener('error', function () {
+        img.outerHTML = cardArt(card);
+        var plate = el.querySelector('.card-plate');
+        if (plate) plate.hidden = true;
+      });
+    });
   }
 
   /* ── 도우미 ─────────────────────────────────────────────────────────── */
