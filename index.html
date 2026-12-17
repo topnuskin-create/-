@@ -159,6 +159,24 @@
       <div id="summaryBody" class="summary-body"></div>
     </article>
 
+    <!-- 📲 내 타로 결과 공유하기 -->
+    <section class="share-panel" id="sharePanel" aria-labelledby="sharePanelTitle">
+      <div class="share-panel-head">
+        <span class="share-panel-icon" aria-hidden="true">📜</span>
+        <div class="share-panel-copy">
+          <h3 id="sharePanelTitle">이 리딩을 나누어 보세요</h3>
+          <p class="share-panel-sub">오늘의 카드를 카톡이나 SNS에 건네보세요</p>
+        </div>
+      </div>
+      <div class="share-actions">
+        <button class="gold-btn share-btn-main" id="shareBtn" type="button">📲 내 결과 공유하기</button>
+        <button class="ghost-btn share-btn-copy" id="copyBtn" type="button">🔗 결과 문구 · 링크 복사</button>
+      </div>
+      <div class="share-panel-foot">
+        <button class="link-btn share-restart" id="restartBtn" type="button">↺ 다시 보기</button>
+      </div>
+    </section>
+
     <div class="ad-slot" data-slot="reading-mid"></div>
 
     <section class="detail-section" aria-label="카드별 해설">
@@ -170,12 +188,6 @@
       <h3><span aria-hidden="true">☾</span> 오늘의 행운 포인트</h3>
       <ul id="luckyList"></ul>
     </article>
-
-    <div class="share-box">
-      <button class="gold-btn" id="shareBtn" type="button">결과 공유하기</button>
-      <button class="ghost-btn" id="copyBtn" type="button">요약 복사</button>
-      <button class="ghost-btn" id="restartBtn" type="button">다시 보기</button>
-    </div>
 
     <div class="ad-slot" data-slot="reading-bottom"></div>
 

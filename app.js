@@ -709,37 +709,50 @@
   }
 
   /* ── 공유 ───────────────────────────────────────────────────────────── */
+  var SHARE_COPY_TOAST = '복사됐어요! 카톡이나 SNS에 붙여넣어 보세요';
   function shareUrl() {
     var u = (CFG.site && CFG.site.shareUrl) || '';
     return u || location.href.split('#')[0];
   }
+  function shareDeckLabel() { return isMuse() ? '뮤즈 덱' : '달빛 덱'; }
+  function shareTitle() { return isMuse() ? '뮤즈 타로 리딩' : '달빛 타로 리딩'; }
   function shareText() {
-    var t = state.topic, lines = [];
-    lines.push((isMuse() ? '✨ 뮤즈 타로 · ' : '🔮 달빛 타로 · ') + t.title);
+    var t = state.topic || { title: '타로 리딩', positions: [] }, lines = [];
+    lines.push((isMuse() ? '✨ 뮤즈 타로' : '🔮 달빛 타로') + ' · ' + shareDeckLabel() + ' · ' + t.title);
     if (state.question) lines.push('Q. ' + state.question);
     state.picks.forEach(function (p, i) {
-      lines.push('· ' + t.positions[i] + ': ' + vName(p.card) + ' (' + oriWord(p.rev) + ')');
+      lines.push('· ' + (t.positions[i] || '카드') + ': ' + vName(p.card) + ' (' + oriWord(p.rev) + ')');
     });
-    if (isMuse() && state.picks.length) {
-      var ln = vLine(state.picks[0].card, state.picks[0].rev);
-      if (ln) lines.push('✦ 뮤즈의 한마디: ' + ln.text);
-    }
-    if (state.keyline) lines.push('한 줄: ' + state.keyline);
+    if (state.keyline) lines.push('✧ 한 줄 요약: ' + state.keyline);
     lines.push(shareUrl());
     return lines.join('\n');
   }
   function doShare() {
     var text = shareText();
     if (navigator.share) {
-      navigator.share({ title: '달빛 타로 리딩', text: text }).catch(function () { copyText(text); });
+      try {
+        var p = navigator.share({ title: shareTitle(), text: text });
+        if (p && typeof p.catch === 'function') {
+          p.catch(function (err) {
+            if (err && err.name === 'AbortError') return;  /* 사용자가 공유 시트를 닫은 경우 */
+            copyText(text);
+          });
+        }
+      } catch (e) {
+        if (!(e && e.name === 'AbortError')) copyText(text);
+      }
     } else {
       copyText(text);
     }
   }
   function copyText(text) {
-    function done() { toast('결과를 복사했습니다. 원하는 곳에 붙여 넣으세요.'); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    function done() { toast(SHARE_COPY_TOAST); }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        var p = navigator.clipboard.writeText(text);
+        if (p && typeof p.then === 'function') p.then(done).catch(function () { fallbackCopy(text, done); });
+        else done();
+      } catch (e) { fallbackCopy(text, done); }
     } else {
       fallbackCopy(text, done);
     }
@@ -750,10 +763,25 @@
     ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
     ta.style.top = '-1000px';
+    ta.style.left = '-1000px';
+    ta.style.opacity = '0';
     document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) { openModal('복사할 내용', '<p>' + esc(text) + '</p>'); }
+    var ok = false;
+    try {
+      if (typeof ta.focus === 'function') ta.focus();
+      if (typeof ta.select === 'function') ta.select();
+      if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+    } catch (e) { ok = false; }
     document.body.removeChild(ta);
+    if (ok === false) {
+      openModal('복사할 내용',
+        '<p class="copy-hint">브라우저가 자동 복사를 막았어요. 아래 문구를 길게 눌러 복사해 주세요.</p>' +
+        '<pre class="copy-fallback">' + esc(text) + '</pre>');
+      toast('복사할 문구를 열었어요. 길게 눌러 복사해 주세요.');
+      return;
+    }
+    done();
   }
 
   /* ── 토스트 ─────────────────────────────────────────────────────────── */
@@ -764,6 +792,8 @@
       el = document.createElement('div');
       el.id = 'toast';
       el.className = 'toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
       document.body.appendChild(el);
     }
     el.textContent = msg;

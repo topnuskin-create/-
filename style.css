@@ -650,9 +650,80 @@ body.deck-muse .face-back::after{
 .lucky-card li b{display:block;font-size:10.5px;letter-spacing:.16em;color:var(--gold);margin-bottom:2px;font-weight:600}
 .lucky-card li span{color:var(--cream);font-size:13.5px}
 
-/* 공유 --------------------------------------------------------------------- */
-.share-box{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 0}
-.share-box .gold-btn{flex:1 1 160px}
+/* 결과 공유 — 살롱의 금박 티켓 ---------------------------------------------- */
+.share-panel{
+  position:relative;margin:20px 0 0;padding:18px 16px 12px;border-radius:var(--radius);
+  border:1px solid transparent;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(212,175,99,.14), transparent 58%),
+    radial-gradient(90% 80% at 0% 100%, rgba(61,20,32,.52), transparent 62%),
+    var(--panel) padding-box,
+    var(--frame) border-box;
+  box-shadow:var(--shadow-card), inset 0 0 46px -20px rgba(0,0,0,.78);
+  overflow:hidden;
+}
+.share-panel::before{
+  content:"";position:absolute;inset:6px;border-radius:calc(var(--radius) - 6px);
+  border:1px dashed rgba(212,175,99,.22);pointer-events:none;
+}
+.share-panel-head{position:relative;display:flex;align-items:center;gap:12px;margin:0 2px 14px}
+.share-panel-icon{
+  flex:0 0 auto;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;
+  font-size:18px;color:var(--gold-soft);
+  border:1px solid rgba(212,175,99,.5);
+  background:radial-gradient(120% 120% at 32% 22%, rgba(255,214,150,.24), rgba(212,175,99,.05) 62%, transparent 100%);
+  box-shadow:0 0 0 3px rgba(212,175,99,.07), 0 0 24px -8px rgba(255,196,120,.8) inset, 0 10px 22px -16px #000;
+}
+.share-panel h3{
+  margin:0;font-family:var(--serif);font-weight:400;font-size:16px;letter-spacing:.1em;
+  color:var(--gold-soft);text-shadow:0 0 18px rgba(255,196,120,.28);
+}
+.share-panel-sub{margin:2px 0 0;font-size:11.5px;line-height:1.55;letter-spacing:.01em;color:var(--muted-dim)}
+.share-actions{position:relative;display:flex;flex-direction:column;gap:9px}
+.share-actions .gold-btn,
+.share-actions .ghost-btn{width:100%;min-height:46px;font-size:14px}
+.share-actions .share-btn-main{letter-spacing:.04em}
+.share-actions .share-btn-copy{
+  color:var(--gold-pale);
+  background:linear-gradient(160deg, rgba(30,70,52,.62), rgba(8,22,17,.78));
+}
+.share-actions .share-btn-copy:hover{
+  background:linear-gradient(160deg, rgba(40,86,65,.76), rgba(10,28,21,.86));
+}
+.share-panel-foot{
+  position:relative;display:flex;justify-content:center;
+  margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line-soft);
+}
+.share-restart{
+  padding:4px 10px;border-radius:8px;font-size:12px;letter-spacing:.04em;
+  color:var(--muted);text-decoration:none;transition:color .2s;
+}
+.share-restart:hover{color:var(--gold-soft)}
+@media (min-width:560px){
+  .share-panel{padding:20px 20px 14px}
+  .share-actions{flex-direction:row}
+  .share-actions .gold-btn{flex:1.15 1 0}
+  .share-actions .ghost-btn{flex:1 1 0}
+}
+body.deck-muse .share-panel{
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(224,179,148,.14), transparent 58%),
+    radial-gradient(90% 80% at 0% 100%, rgba(31,74,57,.42), transparent 62%),
+    var(--panel) padding-box,
+    var(--frame) border-box;
+}
+body.deck-muse .share-panel::before{border-color:rgba(224,179,148,.24)}
+body.deck-muse .share-panel-icon{
+  border-color:rgba(224,179,148,.5);
+  background:radial-gradient(120% 120% at 32% 22%, rgba(255,200,168,.24), rgba(224,179,148,.05) 62%, transparent 100%);
+  box-shadow:0 0 0 3px rgba(224,179,148,.07), 0 0 24px -8px rgba(255,184,148,.8) inset, 0 10px 22px -16px #000;
+}
+body.deck-muse .share-actions .share-btn-copy{
+  background:linear-gradient(160deg, rgba(61,20,32,.62), rgba(22,9,14,.78));
+}
+body.deck-muse .share-actions .share-btn-copy:hover{
+  background:linear-gradient(160deg, rgba(81,28,42,.76), rgba(28,11,17,.86));
+}
 
 /* 광고 / 제휴 / CTA -------------------------------------------------------- */
 .ad-slot{margin:22px 0;min-height:0}
@@ -797,6 +868,13 @@ body.deck-muse .ad-slot.is-coupang{
   font-size:13.5px;text-align:center;
 }
 .modal-body .buy-link small{display:block;color:var(--muted-dim);font-size:11px;margin-top:2px}
+.modal-body .copy-hint{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.modal-body .copy-fallback{
+  margin:0;padding:12px 14px;border-radius:12px;
+  border:1px solid var(--line-soft);background:rgba(5,15,11,.82);
+  font-family:var(--sans);font-size:12.5px;line-height:1.75;color:var(--cream);
+  white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;
+}
 
 /* 토스트 ------------------------------------------------------------------- */
 .toast{
