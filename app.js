@@ -827,6 +827,7 @@
   function loadScriptOnce(key, src, cb) {
     if (adsLoaded[key]) { if (cb) cb(); return; }
     adsLoaded[key] = true;
+    if (document.querySelector('script[src="' + src + '"]')) { if (cb) cb(); return; }
     var s = document.createElement('script');
     s.async = true;
     s.src = src;

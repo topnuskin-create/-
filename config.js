@@ -45,9 +45,9 @@ window.SITE_CONFIG = {
         provider: 'none', showPlaceholders: false
      ------------------------------------------------------------------------ */
   ads: {
-    provider: 'none',            // 'none' | 'adsense' | 'adfit'
+    provider: 'adsense',         // 'none' | 'adsense' | 'adfit'
     showPlaceholders: false,      // 실제 광고 ID가 없을 때 점선 자리표시자를 보여줄지 (방문자에게는 숨김)
-    client: '',                  // 애드센스 게시자 ID (ca-pub-...)
+    client: 'ca-pub-7865112687309831', // 애드센스 게시자 ID (ca-pub-...)
 
     // 페이지 안의 광고 자리 이름 → 광고 단위 ID
     // 지금 페이지에 있는 자리: intro-top(주제 선택 위) · reading-mid(종합 리딩 아래) · reading-bottom(결과 맨 아래)
